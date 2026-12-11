@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Office — AI 에디토리얼 에이전트 팀 (Isometric Dark Studio)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-panel: #101624;
+      --bg-card: #161f32;
+      --bg-card-hover: #1d2942;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.3);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --c-collector: #38bdf8;
+      --c-writer: #f59e0b;
+      --c-cto: #a78bfa;
+      --c-cso: #34d399;
+      --c-coo: #fb7185;
+      --c-hub: #818cf8;
+      --c-reject: #f97316;
+      --c-ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Top Studio Control Bar */
+    .topbar {
+      height: 60px;
+      padding: 0 20px;
+      background: linear-gradient(180deg, rgba(16, 22, 36, 0.98) 0%, rgba(11, 16, 28, 0.96) 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 55%, #a78bfa 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #090d16;
+      box-shadow: 0 0 20px rgba(129, 140, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .live-pill.paused {
+      background: rgba(245, 158, 11, 0.14);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulseDot 1.6s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      border-color: rgba(129, 140, 248, 0.65);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+    }
+
+    .btn-reject {
+      background: rgba(249, 115, 22, 0.15);
+      border-color: rgba(249, 115, 22, 0.5);
+      color: #fdba74;
+    }
+
+    .btn-reject:hover {
+      background: rgba(249, 115, 22, 0.26);
+      border-color: rgba(249, 115, 22, 0.8);
+      color: #fff;
+    }
+
+    .btn-api {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .btn-api:hover {
+      background: rgba(56, 189, 248, 0.25);
+      color: #fff;
+    }
+
+    .btn-speed.active {
+      background: rgba(167, 139, 250, 0.22);
+      border-color: rgba(167, 139, 250, 0.7);
+      color: #ddd6fe;
+    }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border);
+      margin: 0 2px;
+    }
+
+    /* Main Split Body */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      position: relative;
+    }
+
+    /* Stage (Isometric Canvas) */
+    .stage-wrap {
+      position: relative;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 75% 65% at 50% 45%, rgba(30, 41, 74, 0.55) 0%, rgba(9, 13, 22, 0.96) 72%),
+        var(--bg-base);
+    }
+
+    #officeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Floating Overlay: Top-Left Agent Pills */
+    .stage-roster {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      max-width: calc(100% - 32px);
+      z-index: 5;
+      pointer-events: auto;
+    }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .agent-pill:hover, .agent-pill.selected {
+      background: rgba(30, 41, 66, 0.95);
+      border-color: rgba(148, 163, 184, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .agent-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .agent-pill .name { font-weight: 700; color: var(--text-primary); }
+    .agent-pill .state {
+      font-size: 11px;
+      color: var(--text-secondary);
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(148, 163, 184, 0.1);
+    }
+    .agent-pill .state.st-working { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
+    .agent-pill .state.st-reviewing { color: #ddd6fe; background: rgba(167, 139, 250, 0.2); }
+    .agent-pill .state.st-approved { color: #86efac; background: rgba(34, 197, 94, 0.2); }
+    .agent-pill .state.st-rejected { color: #fdba74; background: rgba(249, 115, 22, 0.26); }
+    .agent-pill .state.st-walking { color: #bae6fd; background: rgba(56, 189, 248, 0.18); }
+
+    /* Floating Overlay: Bottom Pipeline Bar */
+    .pipeline-bar {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      z-index: 5;
+    }
+
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(30, 41, 59, 0.45);
+      border: 1px solid transparent;
+      transition: all 0.25s ease;
+    }
+
+    .step-chip.active {
+      color: #fff;
+      background: rgba(99, 102, 241, 0.24);
+      border-color: rgba(129, 140, 248, 0.55);
+      box-shadow: 0 0 14px rgba(99, 102, 241, 0.22);
+    }
+
+    .step-chip.done {
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.13);
+      border-color: rgba(34, 197, 94, 0.3);
+    }
+
+    .step-chip.warn {
+      color: #fdba74;
+      background: rgba(249, 115, 22, 0.2);
+      border-color: rgba(249, 115, 22, 0.5);
+    }
+
+    .step-arrow { color: var(--text-muted); font-size: 11px; }
+
+    .scenario-caption {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 300px;
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 10;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 17px;
+      font-weight: 800;
+      margin-top: 3px;
+      letter-spacing: -0.02em;
+    }
+
+    /* Executive Sign-off Strip */
+    .signoff-strip {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .signoff-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .signoff-badges {
+      display: flex;
+      gap: 6px;
+    }
+
+    .exec-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text-muted);
+      transition: all 0.2s ease;
+    }
+
+    .exec-badge.reviewing {
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.55);
+      background: rgba(167, 139, 250, 0.18);
+    }
+
+    .exec-badge.approved {
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.18);
+    }
+
+    .exec-badge.rejected {
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.65);
+      background: rgba(249, 115, 22, 0.24);
+    }
+
+    /* Sidebar Tabs */
+    .side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 14px 0;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .side-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 4px 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .side-tab.active {
+      color: var(--text-primary);
+      border-bottom-color: #818cf8;
+    }
+
+    .tab-body {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+    }
+
+    .tab-body.active { display: flex; }
+
+    /* Event Log List */
+    .log-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-list::-webkit-scrollbar { width: 6px; }
+    .log-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 3px;
+    }
+
+    .log-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--c-hub);
+      border-radius: 8px;
+      padding: 9px 11px;
+      animation: logSlideIn 0.24s ease;
+    }
+
+    @keyframes logSlideIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .log-actor {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .log-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-secondary);
+    }
+
+    .log-tag.tag-reject { background: rgba(249, 115, 22, 0.22); color: #fdba74; }
+    .log-tag.tag-approve { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .log-tag.tag-packet { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+
+    .log-time {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-msg {
+      font-size: 12.2px;
+      line-height: 1.48;
+      color: #cbd5e1;
+      word-break: keep-all;
+    }
+
+    /* API / JSON Panel */
+    .api-pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .api-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .api-box h3 {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .api-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 7px;
+      padding: 7px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      background: rgba(51, 65, 85, 0.9);
+      border-color: rgba(129, 140, 248, 0.6);
+    }
+
+    textarea.json-input {
+      width: 100%;
+      height: 145px;
+      background: #0a0f1c;
+      color: #a5f3fc;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea.json-input:focus {
+      border-color: #818cf8;
+    }
+
+    .ws-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ws-input {
+      flex: 1;
+      background: #0a0f1c;
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+    }
+
+    .api-feedback {
+      font-size: 11.5px;
+      margin-top: 6px;
+      min-height: 16px;
+      color: #86efac;
+    }
+
+    .api-feedback.err { color: #fca5a5; }
+
+    /* Agent Detail Toast when clicked */
+    .agent-inspector {
+      position: absolute;
+      top: 64px;
+      left: 16px;
+      width: 280px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 12px 14px;
+      z-index: 6;
+      display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .agent-inspector.open { display: block; }
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .inspector-role { font-size: 13.5px; font-weight: 800; }
+    .inspector-close {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .inspector-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+    .inspector-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr 320px; }
+      .brand-text p { display: none; }
+    }
+
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 270px; }
+      .sidebar { border-left: none; border-top: 1px solid var(--border); }
+      .scenario-caption { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">AO</div>
+        <div class="brand-text">
+          <h1>
+            Agent Office
+            <span class="live-pill" id="livePill"><span class="live-dot"></span><span id="livePillText">AUTO PLAY</span></span>
+          </h1>
+          <p>AI 에디토리얼 팀 · 수집 → 초안 → CTO · CSO · COO 협업 &amp; 검수 관제</p>
+        </div>
+      </div>
+
+      <div class="controls"><a href="./index.html" style="display:inline-flex;align-items:center;gap:4px;padding:6px 11px;border-radius:8px;border:1px solid rgba(148,163,184,0.28);background:rgba(15,23,42,0.7);color:#cbd5e1;font-size:12px;font-weight:600;text-decoration:none;">← 샘플 목록</a>
+        <button class="btn btn-primary" id="btnPlayPause" title="시나리오 재생 / 일시정지">⏸ 일시정지</button>
+        <button class="btn btn-speed active" id="btnSpeed1" data-speed="1">1x</button>
+        <button class="btn btn-speed" id="btnSpeed2" data-speed="2">2x</button>
+        <button class="btn" id="btnReset" title="처음부터 다시 재생">↺ 처음부터</button>
+        <span class="divider"></span>
+        <button class="btn btn-reject" id="btnRejectDemo" title="반려 후 재작업·재검수 루프를 바로 체험">⚡ 반려→재검수 체험</button>
+        <button class="btn btn-api" id="btnInjectQuick" title="외부 JSON 이벤트 즉시 주입">📡 샘플 JSON 주입</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Isometric 2D Office Stage -->
+      <section class="stage-wrap" id="stageWrap">
+        <canvas id="officeCanvas"></canvas>
+
+        <!-- Agent Status Pills -->
+        <div class="stage-roster" id="rosterBar"></div>
+
+        <!-- Click Inspector -->
+        <div class="agent-inspector" id="agentInspector">
+          <div class="inspector-head">
+            <span class="inspector-role" id="inspRole">-</span>
+            <button class="inspector-close" id="inspClose">✕</button>
+          </div>
+          <p class="inspector-desc" id="inspDesc">-</p>
+          <div class="inspector-meta">
+            <span>현재 상태: <strong id="inspState">-</strong></span>
+            <span>처리 이벤트: <strong id="inspCount">0</strong></span>
+          </div>
+        </div>
+
+        <!-- Bottom Pipeline Stepper -->
+        <div class="pipeline-bar">
+          <div class="steps" id="pipelineSteps">
+            <span class="step-chip" data-step="0">1. 카톡·자료 수집</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-step="1">2. 초안 작성</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-step="2">3. C-Level 검수</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-step="3">4. 반려·수정 루프</span>
+            <span class="step-arrow">→</span>
+            <span class="step-chip" data-step="4">5. 최종 승인·발행</span>
+          </div>
+          <div class="scenario-caption" id="scenarioCaption">주간 AI 브리핑 &amp; 유튜브 대본 파이프라인 가동 중</div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Logs & Real Integration API -->
+      <aside class="sidebar">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">문서 버전</div>
+            <div class="kpi-val" id="kpiVersion" style="color:#f59e0b;">v1.0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">전송 패킷</div>
+            <div class="kpi-val" id="kpiPackets" style="color:#38bdf8;">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">반려/재검수</div>
+            <div class="kpi-val" id="kpiRejects" style="color:#fb7185;">0</div>
+          </div>
+        </div>
+
+        <div class="signoff-strip">
+          <span class="signoff-title">임원 검수 보드</span>
+          <div class="signoff-badges">
+            <span class="exec-badge" id="badgeCto">CTO 대기</span>
+            <span class="exec-badge" id="badgeCso">CSO 대기</span>
+            <span class="exec-badge" id="badgeCoo">COO 대기</span>
+          </div>
+        </div>
+
+        <div class="side-tabs">
+          <button class="side-tab active" data-tab="log">실시간 이벤트 로그</button>
+          <button class="side-tab" data-tab="api">실전 연동 API / JSON</button>
+        </div>
+
+        <!-- Tab 1: Live Logs -->
+        <div class="tab-body active" id="tab-log">
+          <div class="log-list" id="logList"></div>
+        </div>
+
+        <!-- Tab 2: Real Integration API & JSON Injector -->
+        <div class="tab-body" id="tab-api">
+          <div class="api-pane">
+            <div class="api-box">
+              <h3>
+                <span>원클릭 이벤트 발사</span>
+                <span style="font-size:10.5px; color:#38bdf8; font-weight:600;">AgentOffice.emit()</span>
+              </h3>
+              <p class="api-desc">Claude Code 훅·n8n·파이썬 스크립트에서 들어올 실제 JSON 이벤트를 지금 바로 시뮬레이션합니다.</p>
+              <div class="preset-grid">
+                <button class="preset-btn" data-preset="kakao">📥 카톡 제보 수집</button>
+                <button class="preset-btn" data-preset="cto-reject">🚨 CTO 반려→재작업</button>
+                <button class="preset-btn" data-preset="cso-approve">✅ CSO 전략 승인</button>
+                <button class="preset-btn" data-preset="meeting">🤝 중앙 테이블 회의</button>
+              </div>
+            </div>
+
+            <div class="api-box">
+              <h3>JSON 페이로드 직접 주입</h3>
+              <textarea class="json-input" id="jsonEditor">{
+  "type": "review.reject",
+  "agent": "cto",
+  "target": "writer",
+  "label": "반려: API 비용 누락",
+  "message": "자동화 스크립트 월간 API 비용 추정치가 빠졌습니다. 보완해 주세요!"
+}</textarea>
+              <div style="display:flex; gap:6px; margin-top:8px;">
+                <button class="btn btn-primary" id="btnEmitJson" style="flex:1; justify-content:center;">▶ emit(event) 실행</button>
+                <button class="btn" id="btnFormatJson">정렬</button>
+              </div>
+              <div class="api-feedback" id="apiFeedback"></div>
+            </div>
+
+            <div class="api-box">
+              <h3>WebSocket 브리지 (홈서버 실전 연동)</h3>
+              <p class="api-desc">로컬 에이전트 로그 브리지를 띄운 뒤 주소를 연결하면 JSON 이벤트를 실시간 수신합니다.</p>
+              <div class="ws-row">
+                <input class="ws-input" id="wsUrlInput" value="ws://localhost:8765/events" />
+                <button class="btn btn-api" id="btnWsConnect">연결</button>
+              </div>
+              <div class="api-feedback" id="wsStatus">대기 중 · 브라우저 콘솔에서도 <code>window.AgentOffice.emit(...)</code> 호출 가능</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. Agent Definitions & Office Layout (Isometric 12 x 10 Grid)
+      // ============================================================
+      const STATE_LABELS = {
+        idle: '대기',
+        walking: '이동 중',
+        working: '작업 중',
+        typing: '작성 중',
+        reviewing: '검수 중',
+        approved: '승인 완료',
+        rejected: '반려 요청',
+        meeting: '회의 합류'
+      };
+
+      const AGENTS_CONFIG = [
+        {
+          id: 'collector',
+          name: '수집',
+          roleTitle: '수집 · 카톡/자료 리서처',
+          desc: '카카오톡 대화방 제보, 뉴스레터, 웹 아티클을 실시간으로 수집·정제해 원재료 패키지를 만듭니다.',
+          color: '#38bdf8',
+          coatColor: '#0284c7',
+          hairColor: '#1e293b',
+          accessory: 'headset',
+          desk: { gx: 2.1, gy: 2.1, facing: 'se', prop: 'kakao' },
+          home: { gx: 2.1, gy: 3.05 },
+          meet: { gx: 4.55, gy: 4.05 }
+        },
+        {
+          id: 'writer',
+          name: '초안',
+          roleTitle: '초안 · 작가/기획 에이전트',
+          desc: '수집된 재료를 바탕으로 유튜브 대본·칼럼·뉴스레터 초안을 작성하고, 임원 반려 피드백을 반영해 고도화합니다.',
+          color: '#f59e0b',
+          coatColor: '#d97706',
+          hairColor: '#451a03',
+          accessory: 'beret',
+          desk: { gx: 2.1, gy: 7.5, facing: 'ne', prop: 'lamp' },
+          home: { gx: 2.1, gy: 6.55 },
+          meet: { gx: 4.55, gy: 5.95 }
+        },
+        {
+          id: 'cto',
+          name: 'CTO',
+          roleTitle: 'CTO · 기술/자동화 검수',
+          desc: '프롬프트·코드·홈서버 아키텍처·API 비용 추정 등 기술적 정확성과 실행 가능성을 엄격히 검증합니다.',
+          color: '#a78bfa',
+          coatColor: '#7c3aed',
+          hairColor: '#0f172a',
+          accessory: 'glasses',
+          desk: { gx: 9.7, gy: 1.9, facing: 'sw', prop: 'server' },
+          home: { gx: 9.7, gy: 2.85 },
+          meet: { gx: 7.45, gy: 3.95 }
+        },
+        {
+          id: 'cso',
+          name: 'CSO',
+          roleTitle: 'CSO · 전략/독자 관점 검수',
+          desc: '4050 핵심 시청자·독자 관점에서 오프닝 30초 훅, 차별화 포인트, 클릭·시청 지속 전략을 검수합니다.',
+          color: '#34d399',
+          coatColor: '#059669',
+          hairColor: '#1f2937',
+          accessory: 'tie',
+          desk: { gx: 10.2, gy: 5.1, facing: 'w', prop: 'chart' },
+          home: { gx: 9.25, gy: 5.1 },
+          meet: { gx: 7.75, gy: 5.05 }
+        },
+        {
+          id: 'coo',
+          name: 'COO',
+          roleTitle: 'COO · 일정/운영/리스크 검수',
+          desc: '촬영 타임테이블, 분량 규격, 저작권·법무 리스크 및 배포 체크리스트를 최종 점검합니다.',
+          color: '#fb7185',
+          coatColor: '#e11d48',
+          hairColor: '#3f1d2b',
+          accessory: 'clipboard',
+          desk: { gx: 9.1, gy: 8.1, facing: 'nw', prop: 'calendar' },
+          home: { gx: 9.1, gy: 7.15 },
+          meet: { gx: 7.35, gy: 6.1 }
+        }
+      ];
+
+      const HUB = {
+        id: 'hub',
+        name: '중앙 허브',
+        gx: 6.0,
+        gy: 5.0,
+        color: '#818cf8'
+      };
+
+      // ============================================================
+      // 2. Runtime Simulation State
+      // ============================================================
+      const agents = {};
+      AGENTS_CONFIG.forEach((cfg) => {
+        agents[cfg.id] = {
+          ...cfg,
+          gx: cfg.home.gx,
+          gy: cfg.home.gy,
+          targetGx: cfg.home.gx,
+          targetGy: cfg.home.gy,
+          state: 'idle',
+          pendingState: 'idle',
+          bubble: null, // { text, bornAt, duration, kind }
+          pulse: 0,
+          eventsHandled: 0,
+          bobPhase: Math.random() * Math.PI * 2,
+          facingLeft: cfg.home.gx > 6
+        };
+      });
+
+      const sim = {
+        running: true,
+        speed: 1,
+        time: 0,
+        packets: [],       // active flying document packets
+        particles: [],     // celebration/spark/dust particles
+        pathHighlights: [], // glowing floor path pulses
+        logs: [],
+        stats: {
+          version: 'v1.0',
+          packetCount: 0,
+          rejectCount: 0,
+          step: 0,
+          execStatus: { cto: 'idle', cso: 'idle', coo: 'idle' }
+        },
+        selectedAgentId: null,
+        hubPulse: 0,
+        hubApprovedAll: false,
+        scenarioQueue: [],
+        scenarioCursor: 0,
+        scenarioWait: 0,
+        currentScenarioName: 'standard',
+        ws: null
+      };
+
+      // ============================================================
+      // 3. Scenarios (Standard Editorial Workflow & Rejection Demo)
+      // ============================================================
+      function buildStandardScenario() {
+        return [
+          { wait: 0.0, fn: () => {
+            setPipelineStep(0, '카톡방 제보와 최신 자료를 자동 수집하는 중...');
+            resetExecBoard();
+            sim.stats.version = 'v1.0';
+            sim.hubApprovedAll = false;
+            updateKPIs();
+            applyEvent({ type: 'agent.state', agent: 'collector', state: 'working', message: '카톡방 제보 14건 + 기사 8건 수집 중!' });
+          }},
+          { wait: 2.3, fn: () => {
+            applyEvent({ type: 'packet.send', from: 'collector', to: 'writer', label: '카톡·자료 원문 22건', kind: 'data', message: '수집 완료! 핵심 팩트만 정제해 초안 책상으로 전달합니다.' });
+            applyEvent({ type: 'agent.state', agent: 'collector', state: 'idle', message: '' });
+          }},
+          { wait: 1.5, fn: () => {
+            setPipelineStep(1, '초안 에이전트가 유튜브 대본 및 요약 v1.0 작성 중');
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'typing', message: '유튜브 대본 & 뉴스레터 초안 v1.0 집필 중...' });
+          }},
+          { wait: 2.7, fn: () => {
+            applyEvent({ type: 'packet.send', from: 'writer', to: 'hub', label: '초안 v1.0 상신', kind: 'draft', message: '초안 v1.0 완성! 중앙 허브를 통해 C-Level 검수를 요청합니다.' });
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'idle', message: '' });
+          }},
+          { wait: 1.3, fn: () => {
+            setPipelineStep(2, 'CTO · CSO · COO 3인 병렬 검수 개시');
+            applyEvent({ type: 'packet.send', from: 'hub', to: 'cto', label: '기술 검수 요청', kind: 'review' });
+            applyEvent({ type: 'packet.send', from: 'hub', to: 'cso', label: '독자 전략 검수', kind: 'review' });
+            applyEvent({ type: 'packet.send', from: 'hub', to: 'coo', label: '일정·운영 검수', kind: 'review' });
+          }},
+          { wait: 1.2, fn: () => {
+            applyEvent({ type: 'agent.state', agent: 'cto', state: 'reviewing', message: '홈서버 아키텍처·자동화 코드 검증 중...' });
+            applyEvent({ type: 'agent.state', agent: 'cso', state: 'reviewing', message: '4050 시청자 오프닝 30초 훅 분석 중...' });
+            applyEvent({ type: 'agent.state', agent: 'coo', state: 'reviewing', message: '촬영 타임테이블·저작권 체크 중...' });
+          }},
+          { wait: 2.4, fn: () => {
+            applyEvent({ type: 'review.approve', agent: 'cto', message: '기술 팩트·실습 구성 이상 없음! CTO 승인합니다.' });
+          }},
+          { wait: 1.5, fn: () => {
+            applyEvent({ type: 'review.approve', agent: 'coo', message: '분량·일정·표기 가이드 통과! COO 승인합니다.' });
+          }},
+          { wait: 1.8, fn: () => {
+            setPipelineStep(3, 'CSO 반려 발생! 초안 수정 → 재검수 루프 진입', true);
+            applyEvent({
+              type: 'review.reject',
+              agent: 'cso',
+              target: 'writer',
+              label: '반려: 오프닝 훅 보강',
+              message: '도입부 30초가 기술 설명 위주예요. 실제 카톡 자동화 장면부터 보여 주세요!'
+            });
+          }},
+          { wait: 1.9, fn: () => {
+            sim.stats.version = 'v2.0';
+            updateKPIs();
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'typing', message: 'CSO 피드백 반영 중 → 실전 데모 오프닝으로 v2.0 개편!' });
+          }},
+          { wait: 2.5, fn: () => {
+            applyEvent({ type: 'packet.send', from: 'writer', to: 'cso', label: '수정본 v2.0 재상신', kind: 'draft', message: '오프닝 30초 전면 개편 완료! CSO님 재검수 부탁드립니다.' });
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'idle', message: '' });
+          }},
+          { wait: 1.4, fn: () => {
+            applyEvent({ type: 'agent.state', agent: 'cso', state: 'reviewing', message: '수정본 v2.0 오프닝 몰입도 재검토 중...' });
+          }},
+          { wait: 2.2, fn: () => {
+            applyEvent({ type: 'review.approve', agent: 'cso', message: '훨씬 직관적입니다! 시청 지속률 훅 통과 — CSO 최종 승인!' });
+          }},
+          { wait: 1.4, fn: () => {
+            setPipelineStep(4, 'CTO·CSO·COO 전원 승인 완료! 중앙 테이블 최종 합류');
+            applyEvent({ type: 'meeting.gather', message: '3/3 임원 승인 완료! 최종 발행 패키지 확정 회의' });
+          }},
+          { wait: 3.4, fn: () => {
+            applyEvent({ type: 'workflow.complete', message: '유튜브 대본 & 주간 브리핑 v2.0 발행 준비 완료!' });
+          }},
+          { wait: 3.8, fn: () => {
+            returnAllToDesks();
+          }},
+          { wait: 1.8, fn: () => {
+            // Loop cleanly
+            startScenario('standard', true);
+          }}
+        ];
+      }
+
+      function buildRejectLoopScenario() {
+        return [
+          { wait: 0.2, fn: () => {
+            returnAllToDesks();
+            resetExecBoard();
+            sim.hubApprovedAll = false;
+            sim.stats.version = 'v1.2';
+            updateKPIs();
+            setPipelineStep(2, '[반려 체험] CTO가 초안의 기술 팩트를 정밀 검수 중...');
+            applyEvent({ type: 'agent.state', agent: 'cto', state: 'reviewing', message: '스크립트 내 API 호출 비용과 로컬 실행 조건 검증 중...' });
+            applyEvent({ type: 'agent.state', agent: 'cso', state: 'approved', message: '전략·독자 훅 통과 (승인)' });
+            sim.stats.execStatus.cso = 'approved';
+            applyEvent({ type: 'agent.state', agent: 'coo', state: 'approved', message: '촬영 일정·운영 규격 통과 (승인)' });
+            sim.stats.execStatus.coo = 'approved';
+            updateExecBadges();
+          }},
+          { wait: 1.8, fn: () => {
+            setPipelineStep(3, '[반려 발생] CTO가 오류를 포착해 초안 책상으로 반려!', true);
+            applyEvent({
+              type: 'review.reject',
+              agent: 'cto',
+              target: 'writer',
+              label: '반려: 실행 명령 오류',
+              message: '홈서버 무인 실행 예시 코드에 환경변수 누락! 수정 후 다시 올려 주세요.'
+            });
+          }},
+          { wait: 1.8, fn: () => {
+            sim.stats.version = 'v1.3';
+            updateKPIs();
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'typing', message: 'CTO 지적 반영: 환경변수·비용 표 보강해 v1.3 수정 중...' });
+          }},
+          { wait: 2.3, fn: () => {
+            applyEvent({ type: 'packet.send', from: 'writer', to: 'cto', label: '수정본 v1.3 재검수', kind: 'draft', message: '수정본 v1.3 전달 완료! 기술 재검수 요청합니다.' });
+            applyEvent({ type: 'agent.state', agent: 'writer', state: 'idle', message: '' });
+          }},
+          { wait: 1.3, fn: () => {
+            applyEvent({ type: 'agent.state', agent: 'cto', state: 'reviewing', message: 'v1.3 패치 검증 및 드라이런 확인 중...' });
+          }},
+          { wait: 2.0, fn: () => {
+            applyEvent({ type: 'review.approve', agent: 'cto', message: '드라이런 통과 확인! 이제 배포해도 됩니다 — CTO 승인!' });
+          }},
+          { wait: 1.2, fn: () => {
+            setPipelineStep(4, '반려 해결 → 3/3 최종 승인 완료! 중앙 회의 테이블 합류');
+            applyEvent({ type: 'meeting.gather', message: '반려 이슈 해소! 전 에이전트 최종 사인오프' });
+          }},
+          { wait: 3.4, fn: () => {
+            applyEvent({ type: 'workflow.complete', message: '검수 루프 완료! 무결점 원고 v1.3 발행 대기' });
+          }},
+          { wait: 3.5, fn: () => {
+            returnAllToDesks();
+            startScenario('standard', true);
+          }}
+        ];
+      }
+
+      // ============================================================
+      // 4. Core Event Engine (External API + Internal Scenario)
+      // ============================================================
+      function applyEvent(ev) {
+        if (!ev || typeof ev !== 'object') return;
+        const type = ev.type || 'agent.state';
+        const agent = ev.agent && agents[ev.agent] ? agents[ev.agent] : null;
+
+        if (type === 'agent.state' && agent) {
+          setAgentStateInternal(agent.id, ev.state || 'working', ev.message);
+          if (ev.message) {
+            pushLog(agent.id, STATE_LABELS[ev.state] || '상태', ev.message, 'state');
+          }
+          if (['cto', 'cso', 'coo'].includes(agent.id) && ev.state === 'reviewing') {
+            sim.stats.execStatus[agent.id] = 'reviewing';
+            updateExecBadges();
+          }
+        } else if (type === 'packet.send') {
+          const fromId = ev.from || ev.agent || 'collector';
+          const toId = ev.to || ev.target || 'hub';
+          spawnPacket(fromId, toId, ev.label || '문서 패킷', ev.kind || 'data');
+          if (ev.message) {
+            const actor = agents[fromId] ? fromId : 'hub';
+            if (agents[fromId]) showBubble(fromId, ev.message, ev.kind === 'reject' ? 'reject' : 'normal', 3.4);
+            pushLog(actor, '전송', `${ev.label ? `[${ev.label}] ` : ''}${ev.message}`, 'packet');
+          } else {
+            pushLog(agents[fromId] ? fromId : 'hub', '전송', `${getEntityName(fromId)} → ${getEntityName(toId)} (${ev.label || '문서'})`, 'packet');
+          }
+        } else if (type === 'review.approve' && agent) {
+          setAgentStateInternal(agent.id, 'approved', ev.message || '검수 통과! 승인합니다.');
+          spawnBurst(agent.gx, agent.gy, '#22c55e', 16);
+          spawnPacket(agent.id, 'hub', `${agent.name} 승인`, 'approve');
+          if (['cto', 'cso', 'coo'].includes(agent.id)) {
+            sim.stats.execStatus[agent.id] = 'approved';
+            updateExecBadges();
+          }
+          pushLog(agent.id, '승인', ev.message || '검수 기준 통과, 승인 완료', 'approve');
+          checkAllApproved();
+        } else if (type === 'review.reject' && agent) {
+          const targetId = ev.target && agents[ev.target] ? ev.target : 'writer';
+          sim.stats.rejectCount += 1;
+          updateKPIs();
+          setAgentStateInternal(agent.id, 'rejected', ev.message || '보완이 필요합니다. 반려합니다!');
+          spawnBurst(agent.gx, agent.gy, '#f97316', 18);
+          spawnPacket(agent.id, targetId, ev.label || '반려 · 수정 요청', 'reject');
+          if (['cto', 'cso', 'coo'].includes(agent.id)) {
+            sim.stats.execStatus[agent.id] = 'rejected';
+            updateExecBadges();
+          }
+          pushLog(agent.id, '반려', ev.message || `${getEntityName(targetId)}에게 수정 요청`, 'reject');
+        } else if (type === 'meeting.gather') {
+          Object.values(agents).forEach((a) => {
+            moveAgentTo(a.id, a.meet.gx, a.meet.gy, 'meeting');
+          });
+          sim.hubPulse = 1.0;
+          pushLog('hub', '회의', ev.message || '중앙 회의 테이블로 전원 소집', 'state');
+        } else if (type === 'workflow.complete') {
+          sim.hubApprovedAll = true;
+          sim.hubPulse = 1.4;
+          spawnBurst(HUB.gx, HUB.gy, '#fbbf24', 28);
+          spawnBurst(HUB.gx, HUB.gy, '#34d399', 20);
+          Object.values(agents).forEach((a) => {
+            a.state = 'approved';
+            a.pulse = 1;
+          });
+          showBubble('writer', '발행 준비 완료! 🎉', 'approve', 3.4);
+          pushLog('hub', '완료', ev.message || '최종 승인 및 발행 패키지 완료', 'approve');
+          renderRoster();
+        } else {
+          // Generic fallback log
+          pushLog(agent ? agent.id : 'hub', '이벤트', ev.message || JSON.stringify(ev), 'state');
+        }
+      }
+
+      function setAgentStateInternal(agentId, state, message) {
+        const a = agents[agentId];
+        if (!a) return;
+        a.state = state;
+        a.pendingState = state;
+        a.pulse = 1.0;
+        a.eventsHandled += 1;
+        if (state === 'idle' || state === 'working' || state === 'typing' || state === 'reviewing') {
+          if (Math.hypot(a.gx - a.home.gx, a.gy - a.home.gy) > 0.2) {
+            moveAgentTo(agentId, a.home.gx, a.home.gy, state);
+          }
+        }
+        if (message) {
+          const kind = state === 'rejected' ? 'reject' : state === 'approved' ? 'approve' : 'normal';
+          showBubble(agentId, message, kind, 3.8);
+        } else if (message === '') {
+          a.bubble = null;
+        }
+        renderRoster();
+        updateInspector();
+      }
+
+      function moveAgentTo(agentId, gx, gy, arriveState) {
+        const a = agents[agentId];
+        if (!a) return;
+        a.targetGx = gx;
+        a.targetGy = gy;
+        a.pendingState = arriveState || 'idle';
+        if (Math.hypot(a.gx - gx, a.gy - gy) > 0.08) {
+          a.state = 'walking';
+        } else {
+          a.state = a.pendingState;
+        }
+        renderRoster();
+      }
+
+      function returnAllToDesks() {
+        Object.values(agents).forEach((a) => {
+          a.bubble = null;
+          moveAgentTo(a.id, a.home.gx, a.home.gy, 'idle');
+        });
+      }
+
+      function showBubble(agentId, text, kind = 'normal', duration = 3.6) {
+        const a = agents[agentId];
+        if (!a || !text) return;
+        a.bubble = { text, bornAt: sim.time, duration, kind };
+      }
+
+      function getEntityPos(id) {
+        if (id === 'hub') return { gx: HUB.gx, gy: HUB.gy, gz: 0.75 };
+        const a = agents[id];
+        if (a) return { gx: a.desk.gx, gy: a.desk.gy, gz: 0.75 };
+        return { gx: HUB.gx, gy: HUB.gy, gz: 0.75 };
+      }
+
+      function getEntityName(id) {
+        if (id === 'hub') return HUB.name;
+        return agents[id] ? agents[id].name : id;
+      }
+
+      function spawnPacket(fromId, toId, label, kind = 'data') {
+        const start = getEntityPos(fromId);
+        const end = getEntityPos(toId);
+        const colorMap = {
+          data: '#38bdf8',
+          draft: '#f59e0b',
+          review: '#a78bfa',
+          approve: '#22c55e',
+          reject: '#f97316'
+        };
+        const color = colorMap[kind] || '#818cf8';
+        sim.packets.push({
+          fromId, toId,
+          sx: start.gx, sy: start.gy,
+          ex: end.gx, ey: end.gy,
+          t: 0,
+          duration: kind === 'reject' ? 1.35 : 1.15,
+          label,
+          kind,
+          color,
+          trail: []
+        });
+        sim.pathHighlights.push({
+          sx: start.gx, sy: start.gy,
+          ex: end.gx, ey: end.gy,
+          color,
+          life: 1.0
+        });
+        sim.stats.packetCount += 1;
+        updateKPIs();
+      }
+
+      function spawnBurst(gx, gy, color, count = 14) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const spd = 0.8 + Math.random() * 1.9;
+          sim.particles.push({
+            gx, gy, gz: 1.05 + Math.random() * 0.3,
+            vx: Math.cos(ang) * spd * 0.7,
+            vy: Math.sin(ang) * spd * 0.7,
+            vz: 1.1 + Math.random() * 1.6,
+            color,
+            size: 2.2 + Math.random() * 2.5,
+            life: 1.0
+          });
+        }
+      }
+
+      function checkAllApproved() {
+        const e = sim.stats.execStatus;
+        if (e.cto === 'approved' && e.cso === 'approved' && e.coo === 'approved') {
+          sim.hubApprovedAll = true;
+          sim.hubPulse = 1.2;
+        }
+      }
+
+      function resetExecBoard() {
+        sim.stats.execStatus = { cto: 'idle', cso: 'idle', coo: 'idle' };
+        updateExecBadges();
+      }
+
+      // ============================================================
+      // 5. Scenario Runner
+      // ============================================================
+      function startScenario(name = 'standard', keepLogs = false) {
+        sim.currentScenarioName = name;
+        sim.scenarioQueue = name === 'reject-loop' ? buildRejectLoopScenario() : buildStandardScenario();
+        sim.scenarioCursor = 0;
+        sim.scenarioWait = sim.scenarioQueue[0] ? sim.scenarioQueue[0].wait : 0;
+        sim.running = true;
+        updatePlayUI();
+        if (!keepLogs) {
+          sim.logs = [];
+          sim.stats.packetCount = 0;
+          sim.stats.rejectCount = 0;
+          sim.stats.version = 'v1.0';
+          sim.hubApprovedAll = false;
+          sim.packets = [];
+          returnAllToDesks();
+          resetExecBoard();
+          updateKPIs();
+          renderLogs();
+        }
+        if (sim.scenarioWait <= 0) stepScenario(0);
+      }
+
+      function stepScenario(dt) {
+        if (!sim.running || sim.scenarioCursor >= sim.scenarioQueue.length) return;
+        sim.scenarioWait -= dt;
+        while (sim.scenarioWait <= 0 && sim.scenarioCursor < sim.scenarioQueue.length) {
+          const item = sim.scenarioQueue[sim.scenarioCursor];
+          sim.scenarioCursor += 1;
+          item.fn();
+          if (sim.scenarioCursor < sim.scenarioQueue.length) {
+            sim.scenarioWait += sim.scenarioQueue[sim.scenarioCursor].wait;
+          }
+        }
+      }
+
+      // ============================================================
+      // 6. Isometric 2D Canvas Renderer (60fps, DPR-scaled)
+      // ============================================================
+      const canvas = document.getElementById('officeCanvas');
+      const ctx = canvas.getContext('2d');
+      let viewW = 1000, viewH = 650, tileW = 42, tileH = 21, tileZ = 36, originX = 500, originY = 120;
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = Math.max(320, rect.width);
+        viewH = Math.max(320, rect.height);
+        canvas.width = Math.round(viewW * dpr);
+        canvas.height = Math.round(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Fit 12x10 isometric floor comfortably between roster bar and pipeline bar
+        const usableW = viewW - 60;
+        const usableH = viewH - 155;
+        tileW = Math.min(usableW / 23.2, usableH / 12.6);
+        tileW = Math.max(20, Math.min(54, tileW));
+        tileH = tileW * 0.5;
+        tileZ = tileW * 0.86;
+
+        // Center room horizontally (grid x=0..12, y=0..10 => dx range [-10..+12], midpoint +1*tileW)
+        originX = viewW * 0.5 - tileW * 1.0;
+        const roomPxH = 22 * tileH;
+        originY = Math.max(88, (viewH - roomPxH) * 0.5 + 10);
+      }
+
+      function iso(gx, gy, gz = 0) {
+        return {
+          x: originX + (gx - gy) * tileW,
+          y: originY + (gx + gy) * tileH - gz * tileZ
+        };
+      }
+
+      function drawIsoBox(gx, gy, gz, w, d, h, topCol, leftCol, rightCol, strokeCol) {
+        const p000 = iso(gx, gy, gz);
+        const p100 = iso(gx + w, gy, gz);
+        const p110 = iso(gx + w, gy + d, gz);
+        const p010 = iso(gx, gy + d, gz);
+
+        const p001 = iso(gx, gy, gz + h);
+        const p101 = iso(gx + w, gy, gz + h);
+        const p111 = iso(gx + w, gy + d, gz + h);
+        const p011 = iso(gx, gy + d, gz + h);
+
+        // Left-front face (gy + d)
+        ctx.beginPath();
+        ctx.moveTo(p010.x, p010.y);
+        ctx.lineTo(p110.x, p110.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p011.x, p011.y);
+        ctx.closePath();
+        ctx.fillStyle = leftCol;
+        ctx.fill();
+        if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
+
+        // Right-front face (gx + w)
+        ctx.beginPath();
+        ctx.moveTo(p100.x, p100.y);
+        ctx.lineTo(p110.x, p110.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p101.x, p101.y);
+        ctx.closePath();
+        ctx.fillStyle = rightCol;
+        ctx.fill();
+        if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
+
+        // Top face
+        ctx.beginPath();
+        ctx.moveTo(p001.x, p001.y);
+        ctx.lineTo(p101.x, p101.y);
+        ctx.lineTo(p111.x, p111.y);
+        ctx.lineTo(p011.x, p011.y);
+        ctx.closePath();
+        ctx.fillStyle = topCol;
+        ctx.fill();
+        if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 0.8; ctx.stroke(); }
+      }
+
+      function drawStudioFloorAndWalls() {
+        const Gx = 12, Gy = 10;
+
+        // Ambient glow beneath platform
+        const c = iso(6, 5, -0.5);
+        const rad = ctx.createRadialGradient(c.x, c.y, tileW * 2, c.x, c.y, tileW * 13);
+        rad.addColorStop(0, 'rgba(99, 102, 241, 0.14)');
+        rad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Floor slab (thickness 0.35)
+        drawIsoBox(0, 0, -0.35, Gx, Gy, 0.35, '#131b2c', '#0d1322', '#0a0f1c', 'rgba(148,163,184,0.16)');
+
+        // Subtle architectural tile grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.065)';
+        ctx.lineWidth = 1;
+        for (let x = 1; x < Gx; x++) {
+          const a = iso(x, 0, 0), b = iso(x, Gy, 0);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+        for (let y = 1; y < Gy; y++) {
+          const a = iso(0, y, 0), b = iso(Gx, y, 0);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+
+        // Zone subtle floor mats (Left Production Wing vs Right C-Level Wing)
+        drawFloorZone(0.6, 0.8, 3.4, 8.4, 'rgba(56, 189, 248, 0.045)', 'rgba(56, 189, 248, 0.14)');
+        drawFloorZone(8.0, 0.8, 3.4, 8.4, 'rgba(167, 139, 250, 0.045)', 'rgba(167, 139, 250, 0.14)');
+
+        // Central rug under conference table
+        const rugP = iso(HUB.gx, HUB.gy, 0.01);
+        ctx.save();
+        ctx.translate(rugP.x, rugP.y);
+        ctx.scale(1, 0.5);
+        ctx.beginPath();
+        ctx.arc(0, 0, tileW * 2.55, 0, Math.PI * 2);
+        ctx.fillStyle = sim.hubApprovedAll ? 'rgba(34, 197, 94, 0.11)' : 'rgba(129, 140, 248, 0.09)';
+        ctx.fill();
+        ctx.strokeStyle = sim.hubApprovedAll ? 'rgba(34, 197, 94, 0.35)' : 'rgba(129, 140, 248, 0.25)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+
+        // Floor circuit pathways connecting every desk to central hub
+        AGENTS_CONFIG.forEach((cfg) => {
+          const p1 = iso(cfg.desk.gx, cfg.desk.gy, 0.015);
+          const p2 = iso(HUB.gx, HUB.gy, 0.015);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        });
+
+        // Active glowing path pulses
+        sim.pathHighlights.forEach((ph) => {
+          const p1 = iso(ph.sx, ph.sy, 0.02);
+          const p2 = iso(ph.ex, ph.ey, 0.02);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ph.life * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.strokeStyle = ph.color;
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = ph.color;
+          ctx.shadowBlur = 12;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Back-left studio wall (gx = 0, gy = 0..10)
+        const wallH = 2.05;
+        const wl0 = iso(0, 0, 0), wl1 = iso(0, Gy, 0), wl2 = iso(0, Gy, wallH), wl3 = iso(0, 0, wallH);
+        const gradL = ctx.createLinearGradient(wl3.x, wl3.y, wl1.x, wl1.y);
+        gradL.addColorStop(0, '#182238');
+        gradL.addColorStop(1, '#101829');
+        ctx.beginPath();
+        ctx.moveTo(wl0.x, wl0.y); ctx.lineTo(wl1.x, wl1.y); ctx.lineTo(wl2.x, wl2.y); ctx.lineTo(wl3.x, wl3.y);
+        ctx.closePath();
+        ctx.fillStyle = gradL;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Back-right studio wall (gy = 0, gx = 0..12)
+        const wr0 = iso(0, 0, 0), wr1 = iso(Gx, 0, 0), wr2 = iso(Gx, 0, wallH), wr3 = iso(0, 0, wallH);
+        const gradR = ctx.createLinearGradient(wr3.x, wr3.y, wr1.x, wr1.y);
+        gradR.addColorStop(0, '#141d30');
+        gradR.addColorStop(1, '#0e1525');
+        ctx.beginPath();
+        ctx.moveTo(wr0.x, wr0.y); ctx.lineTo(wr1.x, wr1.y); ctx.lineTo(wr2.x, wr2.y); ctx.lineTo(wr3.x, wr3.y);
+        ctx.closePath();
+        ctx.fillStyle = gradR;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+        ctx.stroke();
+
+        // Wall Signboard on Back-Left Wall: Studio Title
+        drawWallBoardLeft(2.2, 7.6, 0.55, 1.65);
+
+        // Wall Telemetry Monitor on Back-Right Wall
+        drawWallMonitorRight(2.8, 8.8, 0.5, 1.68);
+      }
+
+      function drawFloorZone(gx, gy, w, d, fill, stroke) {
+        const a = iso(gx, gy, 0.01);
+        const b = iso(gx + w, gy, 0.01);
+        const c = iso(gx + w, gy + d, 0.01);
+        const e = iso(gx, gy + d, 0.01);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(e.x, e.y);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      function drawWallBoardLeft(gy1, gy2, gz1, gz2) {
+        const a = iso(0.05, gy1, gz1);
+        const b = iso(0.05, gy2, gz1);
+        const c = iso(0.05, gy2, gz2);
+        const d = iso(0.05, gy1, gz2);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.fillStyle = '#0b1220';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Skewed label text along back-left wall
+        const mid = iso(0.06, (gy1 + gy2) / 2, (gz1 + gz2) / 2);
+        ctx.save();
+        ctx.translate(mid.x, mid.y);
+        // Iso slope for +gy is (-tileW, +tileH) => angle ~ -26.5 deg flipped
+        ctx.transform(1, -0.5, 0, 1, 0, 0);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `700 ${Math.max(8, tileW * 0.25)}px Pretendard, sans-serif`;
+        ctx.fillText('PRODUCTION WING', 0, -tileW * 0.2);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = `700 ${Math.max(9, tileW * 0.31)}px Pretendard, sans-serif`;
+        ctx.fillText('수집 · 초안 스튜디오', 0, tileW * 0.16);
+        ctx.restore();
+      }
+
+      function drawWallMonitorRight(gx1, gx2, gz1, gz2) {
+        const a = iso(gx1, 0.05, gz1);
+        const b = iso(gx2, 0.05, gz1);
+        const c = iso(gx2, 0.05, gz2);
+        const d = iso(gx1, 0.05, gz2);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.lineTo(c.x, c.y); ctx.lineTo(d.x, d.y);
+        ctx.closePath();
+        ctx.fillStyle = '#0b1220';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.4)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Animated mini bars on the wall display
+        const mid = iso((gx1 + gx2) / 2, 0.06, (gz1 + gz2) / 2);
+        ctx.save();
+        ctx.translate(mid.x, mid.y);
+        ctx.transform(1, 0.5, 0, 1, 0, 0);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#a78bfa';
+        ctx.font = `700 ${Math.max(8, tileW * 0.21)}px Pretendard, sans-serif`;
+        ctx.fillText('EXECUTIVE REVIEW · LIVE PIPELINE', 0, -tileW * 0.36);
+
+        // 5 agent live signal bars (tucked neatly inside monitor bezel)
+        const colors = ['#38bdf8', '#f59e0b', '#a78bfa', '#34d399', '#fb7185'];
+        const ids = ['collector', 'writer', 'cto', 'cso', 'coo'];
+        const barW = tileW * 0.38;
+        const startX = -barW * 3.1;
+        ids.forEach((id, idx) => {
+          const ag = agents[id];
+          const active = ag.state !== 'idle';
+          const hVal = active ? (0.45 + 0.45 * Math.sin(sim.time * 5 + idx * 1.3)) : 0.22;
+          const bx = startX + idx * (barW * 1.42);
+          const maxH = tileW * 0.36;
+          ctx.fillStyle = 'rgba(148,163,184,0.16)';
+          ctx.fillRect(bx, -tileW * 0.16, barW, maxH);
+          ctx.fillStyle = colors[idx];
+          ctx.fillRect(bx, -tileW * 0.16 + maxH * (1 - hVal), barW, maxH * hVal);
+        });
+        ctx.restore();
+      }
+
+      function drawPlant(gx, gy) {
+        drawIsoBox(gx - 0.25, gy - 0.25, 0, 0.5, 0.5, 0.42, '#475569', '#334155', '#1e293b', 'rgba(148,163,184,0.2)');
+        const p = iso(gx, gy, 0.55);
+        const sway = Math.sin(sim.time * 1.5 + gx) * 1.5;
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.ellipse(p.x - tileW * 0.18 + sway, p.y - 3, tileW * 0.28, tileW * 0.16, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(p.x + tileW * 0.18 + sway, p.y - 5, tileW * 0.26, tileW * 0.15, 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.ellipse(p.x + sway * 1.2, p.y - tileW * 0.24, tileW * 0.22, tileW * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawCoffeeBar(gx, gy) {
+        drawIsoBox(gx - 0.7, gy - 0.35, 0, 1.4, 0.7, 0.65, '#3b2f2f', '#272020', '#1c1717', 'rgba(255,255,255,0.08)');
+        // Espresso machine
+        drawIsoBox(gx - 0.3, gy - 0.2, 0.65, 0.55, 0.4, 0.45, '#94a3b8', '#475569', '#334155');
+        // Gentle steam wisps
+        const s = iso(gx, gy, 1.2);
+        ctx.save();
+        for (let i = 0; i < 2; i++) {
+          const ph = (sim.time * 0.9 + i * 0.5) % 1;
+          ctx.globalAlpha = (1 - ph) * 0.35;
+          ctx.fillStyle = '#e2e8f0';
+          ctx.beginPath();
+          ctx.arc(s.x + Math.sin(ph * 5 + i) * 4, s.y - ph * 16, 2 + ph * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawWorkstation(agent) {
+        const { gx, gy, prop } = agent.desk;
+        const isActive = ['working', 'typing', 'reviewing'].includes(agent.state);
+        const isSelected = sim.selectedAgentId === agent.id;
+
+        // Selection or active status ring on floor
+        if (isActive || isSelected || agent.state === 'rejected' || agent.state === 'approved') {
+          const fp = iso(gx, gy, 0.02);
+          ctx.save();
+          ctx.translate(fp.x, fp.y);
+          ctx.scale(1, 0.5);
+          const ringColor = agent.state === 'rejected' ? '#f97316' : agent.state === 'approved' ? '#22c55e' : agent.color;
+          const pulseR = tileW * (1.25 + 0.08 * Math.sin(sim.time * 5));
+          ctx.beginPath();
+          ctx.arc(0, 0, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = ringColor;
+          ctx.globalAlpha = isSelected ? 0.85 : 0.48;
+          ctx.lineWidth = isSelected ? 3 : 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Desk legs + walnut/slate surface
+        drawIsoBox(gx - 0.72, gy - 0.42, 0, 1.44, 0.84, 0.52, '#28354d', '#1a2335', '#131a29', 'rgba(148,163,184,0.2)');
+        // Accent edge strip matching agent role color
+        drawIsoBox(gx - 0.72, gy - 0.42, 0.52, 1.44, 0.84, 0.07, '#334155', agent.color, '#1e293b');
+
+        // Glowing Monitor(s) on desk
+        const monGlow = isActive ? (0.75 + 0.25 * Math.sin(sim.time * 8)) : 0.35;
+        drawIsoBox(gx - 0.36, gy - 0.22, 0.59, 0.72, 0.12, 0.48, '#0f172a', '#0f172a', '#1e293b', agent.color);
+
+        // Screen inner glow face
+        const s0 = iso(gx - 0.3, gy - 0.1, 0.65);
+        const s1 = iso(gx + 0.3, gy - 0.1, 0.65);
+        const s2 = iso(gx + 0.3, gy - 0.1, 1.02);
+        const s3 = iso(gx - 0.3, gy - 0.1, 1.02);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.lineTo(s3.x, s3.y);
+        ctx.closePath();
+        ctx.fillStyle = agent.state === 'rejected' ? '#f97316' : agent.color;
+        ctx.globalAlpha = monGlow * 0.65;
+        ctx.fill();
+        ctx.restore();
+
+        // Role-specific desk props
+        if (prop === 'server') {
+          // CTO mini server rack beside desk
+          drawIsoBox(gx + 0.85, gy - 0.3, 0, 0.45, 0.55, 1.15, '#1e293b', '#111827', '#090d16', 'rgba(167,139,250,0.35)');
+          for (let i = 0; i < 3; i++) {
+            const led = iso(gx + 1.05, gy + 0.26, 0.28 + i * 0.28);
+            ctx.fillStyle = (Math.floor(sim.time * 4 + i) % 2 === 0) ? '#a78bfa' : '#38bdf8';
+            ctx.fillRect(led.x - 2, led.y - 1, 4, 2.5);
+          }
+        } else if (prop === 'kakao') {
+          // Floating Kakao-style yellow chat icon near collector monitor when active
+          const kp = iso(gx - 0.55, gy - 0.1, 1.1 + Math.sin(sim.time * 3) * 0.06);
+          ctx.fillStyle = '#fae100';
+          ctx.beginPath();
+          ctx.ellipse(kp.x, kp.y, tileW * 0.18, tileW * 0.14, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#3c1e1e';
+          ctx.font = `800 ${Math.max(7, tileW * 0.16)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('TALK', kp.x, kp.y + 0.5);
+        } else if (prop === 'lamp') {
+          // Warm writer desk lamp
+          const lp = iso(gx - 0.55, gy - 0.18, 0.92);
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath();
+          ctx.arc(lp.x, lp.y, tileW * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (prop === 'chart') {
+          // CSO mini trend easel
+          drawIsoBox(gx + 0.82, gy - 0.25, 0, 0.14, 0.72, 1.08, '#1e293b', '#0f172a', '#162033', 'rgba(52,211,153,0.45)');
+        } else if (prop === 'calendar') {
+          // COO checklist board
+          drawIsoBox(gx + 0.8, gy - 0.2, 0.55, 0.35, 0.35, 0.12, '#fb7185', '#be123c', '#881337');
+        }
+
+        // Desk nameplate label on floor front
+        const np = iso(gx, gy + 0.72, 0);
+        ctx.save();
+        ctx.font = `700 ${Math.max(10, tileW * 0.28)}px Pretendard, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = agent.color;
+        ctx.fillText(agent.name, np.x, np.y + 12);
+        ctx.restore();
+      }
+
+      function drawCentralHub() {
+        const { gx, gy } = HUB;
+        // Pedestal + Executive Oval Conference Table
+        drawIsoBox(gx - 0.45, gy - 0.45, 0, 0.9, 0.9, 0.45, '#1e293b', '#0f172a', '#0a0f1c');
+        const top = iso(gx, gy, 0.52);
+
+        ctx.save();
+        ctx.translate(top.x, top.y);
+        ctx.scale(1, 0.52);
+
+        // Table thickness shadow
+        ctx.beginPath();
+        ctx.arc(0, 12, tileW * 1.48, 0, Math.PI * 2);
+        ctx.fillStyle = '#0f172a';
+        ctx.fill();
+
+        // Table surface
+        ctx.beginPath();
+        ctx.arc(0, 0, tileW * 1.48, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(0, 0, tileW * 0.2, 0, 0, tileW * 1.5);
+        grad.addColorStop(0, '#273554');
+        grad.addColorStop(1, '#172036');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = sim.hubApprovedAll ? '#22c55e' : 'rgba(129, 140, 248, 0.55)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Holographic Rotating Inner Ring
+        ctx.beginPath();
+        ctx.arc(0, 0, tileW * 0.88, sim.time * 0.9, sim.time * 0.9 + Math.PI * 1.45);
+        ctx.strokeStyle = sim.hubApprovedAll ? '#4ade80' : '#818cf8';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        ctx.restore();
+
+        // Floating Holo Badge above center table
+        const holoY = top.y - tileZ * (0.55 + 0.06 * Math.sin(sim.time * 2.5));
+        const approvedCount = ['cto', 'cso', 'coo'].filter((k) => sim.stats.execStatus[k] === 'approved').length;
+
+        ctx.save();
+        const pillW = Math.max(92, tileW * 2.5);
+        const pillH = Math.max(24, tileW * 0.62);
+        roundRect(ctx, top.x - pillW / 2, holoY - pillH / 2, pillW, pillH, 9);
+        ctx.fillStyle = sim.hubApprovedAll ? 'rgba(20, 83, 45, 0.9)' : 'rgba(15, 23, 42, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = sim.hubApprovedAll ? '#4ade80' : 'rgba(129, 140, 248, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        ctx.fillStyle = sim.hubApprovedAll ? '#bbf7d0' : '#e0e7ff';
+        ctx.font = `700 ${Math.max(10, tileW * 0.25)}px Pretendard, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const labelText = sim.hubApprovedAll
+          ? `✅ 발행 READY (${sim.stats.version})`
+          : `중앙 허브 · 승인 ${approvedCount}/3`;
+        ctx.fillText(labelText, top.x, holoY + 0.5);
+        ctx.restore();
+      }
+
+      function drawAgentCharacter(agent) {
+        const isWalking = agent.state === 'walking';
+        const isTyping = agent.state === 'typing' || agent.state === 'working';
+        const isReview = agent.state === 'reviewing';
+        const isApproved = agent.state === 'approved';
+        const isRejected = agent.state === 'rejected';
+
+        let jumpZ = 0;
+        let shakeX = 0;
+        if (isWalking) jumpZ = Math.abs(Math.sin(sim.time * 12 + agent.bobPhase)) * 0.16;
+        else if (isApproved) jumpZ = Math.abs(Math.sin(sim.time * 8 + agent.bobPhase)) * 0.22;
+        else if (isTyping) jumpZ = Math.sin(sim.time * 14 + agent.bobPhase) * 0.03;
+        else jumpZ = Math.sin(sim.time * 2.4 + agent.bobPhase) * 0.025;
+
+        if (isRejected) shakeX = Math.sin(sim.time * 28) * 2.5;
+
+        const base = iso(agent.gx, agent.gy, 0);
+        const pos = iso(agent.gx, agent.gy, jumpZ);
+        const scale = tileW / 38;
+
+        ctx.save();
+        // Ground drop shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y + 2, 13 * scale, 6.5 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Reviewing laser halo ring
+        if (isReview) {
+          ctx.save();
+          ctx.translate(base.x, base.y);
+          ctx.scale(1, 0.5);
+          ctx.beginPath();
+          ctx.arc(0, 0, (19 + Math.sin(sim.time * 6) * 3) * scale, 0, Math.PI * 2);
+          ctx.strokeStyle = agent.color;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.translate(pos.x + shakeX, pos.y);
+
+        // Legs (animated swing when walking)
+        const legSwing = isWalking ? Math.sin(sim.time * 14 + agent.bobPhase) * 4 * scale : 0;
+        ctx.fillStyle = '#1e293b';
+        roundRect(ctx, -6 * scale, -10 * scale + legSwing * 0.4, 4.5 * scale, 10 * scale, 2 * scale);
+        ctx.fill();
+        roundRect(ctx, 1.5 * scale, -10 * scale - legSwing * 0.4, 4.5 * scale, 10 * scale, 2 * scale);
+        ctx.fill();
+
+        // Torso / Role Blazer
+        ctx.fillStyle = agent.coatColor;
+        roundRect(ctx, -10.5 * scale, -27 * scale, 21 * scale, 19 * scale, 7 * scale);
+        ctx.fill();
+
+        // Inner shirt lapel highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath();
+        ctx.moveTo(-3 * scale, -26 * scale);
+        ctx.lineTo(3 * scale, -26 * scale);
+        ctx.lineTo(0, -17 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Arms (typing motion or raised celebration!)
+        const armY = isApproved ? -30 * scale : isTyping ? (-20 + Math.sin(sim.time * 20) * 2.5) * scale : -21 * scale;
+        ctx.fillStyle = agent.color;
+        roundRect(ctx, -14 * scale, armY, 4.5 * scale, 10 * scale, 2.2 * scale);
+        ctx.fill();
+        const armRY = isApproved ? -30 * scale : isTyping ? (-20 - Math.sin(sim.time * 20) * 2.5) * scale : -21 * scale;
+        roundRect(ctx, 9.5 * scale, armRY, 4.5 * scale, 10 * scale, 2.2 * scale);
+        ctx.fill();
+
+        // Head
+        ctx.fillStyle = '#fde6d2';
+        ctx.beginPath();
+        ctx.arc(0, -35 * scale, 10.5 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Hair cap
+        ctx.fillStyle = agent.hairColor;
+        ctx.beginPath();
+        ctx.arc(0, -37.5 * scale, 10.5 * scale, Math.PI * 1.05, Math.PI * 1.95);
+        ctx.lineTo(10 * scale, -34 * scale);
+        ctx.quadraticCurveTo(0, -39 * scale, -10 * scale, -34 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyes (blink periodically)
+        const blink = Math.sin(sim.time * 1.4 + agent.bobPhase * 3) > 0.96;
+        ctx.fillStyle = '#0f172a';
+        const eyeShift = agent.facingLeft ? -1.5 * scale : 1.5 * scale;
+        if (blink) {
+          ctx.fillRect(-4.5 * scale + eyeShift, -34.5 * scale, 3 * scale, 1.2 * scale);
+          ctx.fillRect(1.5 * scale + eyeShift, -34.5 * scale, 3 * scale, 1.2 * scale);
+        } else {
+          ctx.beginPath();
+          ctx.arc(-3 * scale + eyeShift, -34.5 * scale, 1.5 * scale, 0, Math.PI * 2);
+          ctx.arc(3 * scale + eyeShift, -34.5 * scale, 1.5 * scale, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Role accessories
+        if (agent.accessory === 'glasses') {
+          ctx.strokeStyle = '#ddd6fe';
+          ctx.lineWidth = 1.4 * scale;
+          ctx.strokeRect(-6 * scale + eyeShift, -37 * scale, 5.2 * scale, 4.4 * scale);
+          ctx.strokeRect(0.8 * scale + eyeShift, -37 * scale, 5.2 * scale, 4.4 * scale);
+        } else if (agent.accessory === 'headset') {
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2 * scale;
+          ctx.beginPath();
+          ctx.arc(0, -36 * scale, 11.4 * scale, Math.PI * 1.1, Math.PI * 1.9);
+          ctx.stroke();
+        } else if (agent.accessory === 'beret') {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath();
+          ctx.ellipse(1 * scale, -44.5 * scale, 9.5 * scale, 4 * scale, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Typing sparks rising above head when working
+        if (isTyping) {
+          for (let i = 0; i < 2; i++) {
+            const p = (sim.time * 2.2 + i * 0.5) % 1;
+            ctx.globalAlpha = 1 - p;
+            ctx.fillStyle = agent.color;
+            ctx.fillRect((-6 + i * 10) * scale, (-48 - p * 14) * scale, 3.5 * scale, 3.5 * scale);
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Floating State Icon Badge next to character head
+        if (isApproved || isRejected || isReview) {
+          const bx = 13 * scale, by = -44 * scale;
+          ctx.beginPath();
+          ctx.arc(bx, by, 7.5 * scale, 0, Math.PI * 2);
+          ctx.fillStyle = isApproved ? '#16a34a' : isRejected ? '#ea580c' : '#6366f1';
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = `800 ${Math.max(8, 9.5 * scale)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(isApproved ? '✓' : isRejected ? '!' : '◎', bx, by + 0.5);
+        }
+
+        ctx.restore();
+      }
+
+      function drawPackets() {
+        sim.packets.forEach((pk) => {
+          const ease = pk.t < 0.5 ? 2 * pk.t * pk.t : 1 - Math.pow(-2 * pk.t + 2, 2) / 2;
+          const gx = pk.sx + (pk.ex - pk.sx) * ease;
+          const gy = pk.sy + (pk.ey - pk.sy) * ease;
+          const arcZ = 0.85 + Math.sin(pk.t * Math.PI) * (pk.kind === 'reject' ? 2.1 : 1.5);
+          const pt = iso(gx, gy, arcZ);
+
+          // Trail
+          pk.trail.push({ x: pt.x, y: pt.y });
+          if (pk.trail.length > 14) pk.trail.shift();
+
+          for (let i = 1; i < pk.trail.length; i++) {
+            ctx.beginPath();
+            ctx.moveTo(pk.trail[i - 1].x, pk.trail[i - 1].y);
+            ctx.lineTo(pk.trail[i].x, pk.trail[i].y);
+            ctx.strokeStyle = pk.color;
+            ctx.globalAlpha = (i / pk.trail.length) * 0.65;
+            ctx.lineWidth = (i / pk.trail.length) * 5;
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+
+          // Glowing document envelope card
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.shadowColor = pk.color;
+          ctx.shadowBlur = 14;
+          roundRect(ctx, -13, -9, 26, 18, 4);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.strokeStyle = pk.color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Mini document lines inside card
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = pk.color;
+          ctx.fillRect(-8, -4, 16, 2);
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(-8, 0, 11, 1.8);
+          ctx.fillRect(-8, 3.5, 13, 1.8);
+
+          // Floating packet tag
+          ctx.font = '700 10.5px Pretendard, sans-serif';
+          const tw = ctx.measureText(pk.label).width + 14;
+          roundRect(ctx, -tw / 2, -29, tw, 17, 6);
+          ctx.fillStyle = 'rgba(9, 13, 22, 0.9)';
+          ctx.fill();
+          ctx.strokeStyle = pk.color;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(pk.label, 0, -20.5);
+          ctx.restore();
+        });
+      }
+
+      function drawParticles() {
+        sim.particles.forEach((p) => {
+          const pt = iso(p.gx, p.gy, p.gz);
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawSpeechBubbles() {
+        const scale = tileW / 38;
+        Object.values(agents).forEach((a) => {
+          if (!a.bubble) return;
+          const age = sim.time - a.bubble.bornAt;
+          if (age > a.bubble.duration) {
+            a.bubble = null;
+            return;
+          }
+          const alpha = age < 0.2 ? age / 0.2 : age > a.bubble.duration - 0.4 ? (a.bubble.duration - age) / 0.4 : 1;
+          const pos = iso(a.gx, a.gy, 0);
+          const bx = pos.x;
+          const by = pos.y - 62 * scale;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+          ctx.font = '600 11.5px Pretendard, sans-serif';
+
+          // Wrap Korean text cleanly to max 2 lines
+          const lines = wrapText(ctx, a.bubble.text, 195);
+          const lineH = 16;
+          const padX = 11, padY = 7;
+          const boxW = Math.min(220, Math.max(...lines.map((l) => ctx.measureText(l).width)) + padX * 2);
+          const boxH = lines.length * lineH + padY * 2;
+
+          // Clamp inside canvas viewport
+          const rx = Math.max(12, Math.min(viewW - boxW - 12, bx - boxW / 2));
+          const ry = Math.max(58, Math.min(viewH - boxH - 68, by - boxH));
+
+          const borderColor = a.bubble.kind === 'reject'
+            ? '#f97316'
+            : a.bubble.kind === 'approve'
+              ? '#22c55e'
+              : a.color;
+
+          roundRect(ctx, rx, ry, boxW, boxH, 9);
+          ctx.fillStyle = a.bubble.kind === 'reject' ? 'rgba(67, 20, 7, 0.94)' : 'rgba(15, 23, 42, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Pointer triangle
+          const tailX = Math.max(rx + 12, Math.min(rx + boxW - 12, bx));
+          ctx.beginPath();
+          ctx.moveTo(tailX - 5, ry + boxH);
+          ctx.lineTo(tailX + 5, ry + boxH);
+          ctx.lineTo(tailX, ry + boxH + 6);
+          ctx.closePath();
+          ctx.fillStyle = borderColor;
+          ctx.fill();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, rx + padX, ry + padY + idx * lineH);
+          });
+          ctx.restore();
+        });
+      }
+
+      function wrapText(context, text, maxWidth) {
+        const words = text.split(' ');
+        const lines = [];
+        let curr = '';
+        for (const w of words) {
+          const test = curr ? `${curr} ${w}` : w;
+          if (context.measureText(test).width > maxWidth && curr) {
+            lines.push(curr);
+            curr = w;
+            if (lines.length === 2) break;
+          } else {
+            curr = test;
+          }
+        }
+        if (curr && lines.length < 2) lines.push(curr);
+        if (lines.length === 2 && context.measureText(lines[1]).width > maxWidth) {
+          lines[1] = lines[1].slice(0, -1) + '…';
+        }
+        return lines;
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      function updatePhysics(dt) {
+        // Move walking agents smoothly
+        Object.values(agents).forEach((a) => {
+          const dx = a.targetGx - a.gx;
+          const dy = a.targetGy - a.gy;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.04) {
+            const speed = 3.1;
+            const step = Math.min(dist, speed * dt);
+            a.gx += (dx / dist) * step;
+            a.gy += (dy / dist) * step;
+            a.facingLeft = (dx - dy) < 0;
+          } else if (a.state === 'walking') {
+            a.gx = a.targetGx;
+            a.gy = a.targetGy;
+            a.state = a.pendingState;
+            a.facingLeft = a.gx > 6;
+            renderRoster();
+          }
+        });
+
+        // Update flying packets
+        for (let i = sim.packets.length - 1; i >= 0; i--) {
+          const pk = sim.packets[i];
+          pk.t += dt / pk.duration;
+          if (pk.t >= 1) {
+            const end = getEntityPos(pk.toId);
+            spawnBurst(end.gx, end.gy, pk.color, 8);
+            sim.packets.splice(i, 1);
+          }
+        }
+
+        // Update particles
+        for (let i = sim.particles.length - 1; i >= 0; i--) {
+          const p = sim.particles[i];
+          p.gx += p.vx * dt;
+          p.gy += p.vy * dt;
+          p.gz += p.vz * dt;
+          p.vz -= 3.8 * dt;
+          if (p.gz < 0) p.gz = 0;
+          p.life -= dt * 1.15;
+          if (p.life <= 0) sim.particles.splice(i, 1);
+        }
+
+        // Update floor path highlights
+        for (let i = sim.pathHighlights.length - 1; i >= 0; i--) {
+          sim.pathHighlights[i].life -= dt * 0.7;
+          if (sim.pathHighlights[i].life <= 0) sim.pathHighlights.splice(i, 1);
+        }
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, viewW, viewH);
+        drawStudioFloorAndWalls();
+
+        // Depth-sorted studio objects (Painter's Algorithm by gx + gy)
+        const drawables = [];
+        [
+          { gx: 0.75, gy: 0.85 },
+          { gx: 0.85, gy: 9.15 },
+          { gx: 11.2, gy: 0.9 },
+          { gx: 11.1, gy: 9.05 }
+        ].forEach((pt) => {
+          drawables.push({ depth: pt.gx + pt.gy, draw: () => drawPlant(pt.gx, pt.gy) });
+        });
+
+        drawables.push({ depth: 5.8 + 0.95, draw: () => drawCoffeeBar(5.8, 0.95) });
+        drawables.push({ depth: HUB.gx + HUB.gy, draw: () => drawCentralHub() });
+
+        Object.values(agents).forEach((a) => {
+          drawables.push({ depth: a.desk.gx + a.desk.gy, draw: () => drawWorkstation(a) });
+          drawables.push({ depth: a.gx + a.gy + 0.15, draw: () => drawAgentCharacter(a) });
+        });
+
+        drawables.sort((a, b) => a.depth - b.depth);
+        drawables.forEach((d) => d.draw());
+
+        drawPackets();
+        drawParticles();
+        drawSpeechBubbles();
+      }
+
+      // 60fps Main Animation Loop
+      let lastTs = performance.now();
+      function frame(now) {
+        const rawDt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const dt = rawDt * sim.speed;
+        sim.time += dt;
+
+        stepScenario(dt);
+        updatePhysics(dt);
+        renderScene();
+
+        requestAnimationFrame(frame);
+      }
+
+      // ============================================================
+      // 7. DOM UI Rendering & Interactive Controls
+      // ============================================================
+      const rosterBar = document.getElementById('rosterBar');
+      const logList = document.getElementById('logList');
+      const livePill = document.getElementById('livePill');
+      const livePillText = document.getElementById('livePillText');
+      const btnPlayPause = document.getElementById('btnPlayPause');
+
+      function renderRoster() {
+        rosterBar.innerHTML = AGENTS_CONFIG.map((cfg) => {
+          const a = agents[cfg.id];
+          const cls = `st-${a.state === 'typing' ? 'working' : a.state}`;
+          const sel = sim.selectedAgentId === a.id ? 'selected' : '';
+          return `
+            <button class="agent-pill ${sel}" data-agent="${a.id}">
+              <span class="dot" style="background:${a.color}; box-shadow:0 0 8px ${a.color};"></span>
+              <span class="name">${a.name}</span>
+              <span class="state ${cls}">${STATE_LABELS[a.state] || a.state}</span>
+            </button>
+          `;
+        }).join('');
+
+        rosterBar.querySelectorAll('.agent-pill').forEach((btn) => {
+          btn.onclick = () => selectAgent(btn.dataset.agent);
+        });
+      }
+
+      function selectAgent(id) {
+        sim.selectedAgentId = sim.selectedAgentId === id ? null : id;
+        renderRoster();
+        updateInspector();
+      }
+
+      function updateInspector() {
+        const panel = document.getElementById('agentInspector');
+        const a = sim.selectedAgentId ? agents[sim.selectedAgentId] : null;
+        if (!a) {
+          panel.classList.remove('open');
+          return;
+        }
+        panel.classList.add('open');
+        const roleEl = document.getElementById('inspRole');
+        roleEl.textContent = a.roleTitle;
+        roleEl.style.color = a.color;
+        document.getElementById('inspDesc').textContent = a.desc;
+        document.getElementById('inspState').textContent = STATE_LABELS[a.state] || a.state;
+        document.getElementById('inspCount').textContent = `${a.eventsHandled}건`;
+      }
+
+      function pushLog(actorId, tag, message, kind = 'state') {
+        const now = new Date();
+        const ts = now.toTimeString().slice(0, 8);
+        const actor = agents[actorId] || HUB;
+        sim.logs.unshift({ actorId, actorName: actor.name, color: actor.color, tag, message, kind, ts });
+        if (sim.logs.length > 60) sim.logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        logList.innerHTML = sim.logs.map((item) => {
+          const tagCls = item.kind === 'reject' ? 'tag-reject' : item.kind === 'approve' ? 'tag-approve' : item.kind === 'packet' ? 'tag-packet' : '';
+          return `
+            <div class="log-item" style="border-left-color:${item.color};">
+              <div class="log-head">
+                <span class="log-actor" style="color:${item.color};">
+                  ${item.actorName}
+                  <span class="log-tag ${tagCls}">${item.tag}</span>
+                </span>
+                <span class="log-time">${item.ts}</span>
+              </div>
+              <div class="log-msg">${escapeHtml(item.message)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function updateKPIs() {
+        document.getElementById('kpiVersion').textContent = sim.stats.version;
+        document.getElementById('kpiPackets').textContent = sim.stats.packetCount;
+        document.getElementById('kpiRejects').textContent = sim.stats.rejectCount;
+      }
+
+      function updateExecBadges() {
+        const map = { cto: 'badgeCto', cso: 'badgeCso', coo: 'badgeCoo' };
+        const names = { cto: 'CTO', cso: 'CSO', coo: 'COO' };
+        const labels = { idle: '대기', reviewing: '검수 중', approved: '승인 ✓', rejected: '반려 !' };
+        Object.entries(map).forEach(([id, elId]) => {
+          const el = document.getElementById(elId);
+          const st = sim.stats.execStatus[id] || 'idle';
+          el.className = `exec-badge ${st !== 'idle' ? st : ''}`;
+          el.textContent = `${names[id]} ${labels[st] || st}`;
+        });
+      }
+
+      function setPipelineStep(stepIdx, caption, isWarn = false) {
+        sim.stats.step = stepIdx;
+        document.getElementById('scenarioCaption').textContent = caption;
+        document.querySelectorAll('#pipelineSteps .step-chip').forEach((chip) => {
+          const idx = Number(chip.dataset.step);
+          chip.classList.remove('active', 'done', 'warn');
+          if (idx < stepIdx) chip.classList.add('done');
+          else if (idx === stepIdx) chip.classList.add(isWarn ? 'warn' : 'active');
+        });
+      }
+
+      function updatePlayUI() {
+        if (sim.running) {
+          btnPlayPause.textContent = '⏸ 일시정지';
+          livePill.classList.remove('paused');
+          livePillText.textContent = sim.ws ? 'WS LIVE' : 'AUTO PLAY';
+        } else {
+          btnPlayPause.textContent = '▶ 재생';
+          livePill.classList.add('paused');
+          livePillText.textContent = 'PAUSED';
+        }
+      }
+
+      // Click on canvas to inspect nearest agent
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        let hit = null;
+        let best = 36;
+        Object.values(agents).forEach((a) => {
+          const p = iso(a.gx, a.gy, 0.5);
+          const d = Math.hypot(mx - p.x, my - p.y);
+          if (d < best) { best = d; hit = a.id; }
+        });
+        if (hit) selectAgent(hit);
+      });
+
+      document.getElementById('inspClose').onclick = () => {
+        sim.selectedAgentId = null;
+        renderRoster();
+        updateInspector();
+      };
+
+      // Top Controls
+      btnPlayPause.onclick = () => {
+        sim.running = !sim.running;
+        updatePlayUI();
+      };
+
+      document.getElementById('btnSpeed1').onclick = () => setSpeed(1);
+      document.getElementById('btnSpeed2').onclick = () => setSpeed(2);
+
+      function setSpeed(mult) {
+        sim.speed = mult;
+        document.getElementById('btnSpeed1').classList.toggle('active', mult === 1);
+        document.getElementById('btnSpeed2').classList.toggle('active', mult === 2);
+      }
+
+      document.getElementById('btnReset').onclick = () => startScenario('standard', false);
+      document.getElementById('btnRejectDemo').onclick = () => startScenario('reject-loop', true);
+
+      // Sidebar tabs
+      function switchTab(tabName) {
+        document.querySelectorAll('.side-tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
+        document.querySelectorAll('.tab-body').forEach((b) => b.classList.toggle('active', b.id === `tab-${tabName}`));
+      }
+
+      document.querySelectorAll('.side-tab').forEach((tab) => {
+        tab.onclick = () => switchTab(tab.dataset.tab);
+      });
+
+      // Sample JSON presets & quick inject button
+      const PRESETS = {
+        kakao: {
+          type: 'packet.send',
+          from: 'collector',
+          to: 'writer',
+          label: '카톡 긴급 제보 5건',
+          kind: 'data',
+          message: '외부 API 주입: 방금 들어온 카톡방 핵심 질문을 초안 팀으로 전달했습니다!'
+        },
+        'cto-reject': {
+          type: 'review.reject',
+          agent: 'cto',
+          target: 'writer',
+          label: '반려: API 비용 누락',
+          message: '자동화 스크립트 월간 API 비용 추정치가 빠졌습니다. 보완해 주세요!'
+        },
+        'cso-approve': {
+          type: 'review.approve',
+          agent: 'cso',
+          message: '4050 핵심 타깃 관점 오프닝 완벽합니다! CSO 승인합니다.'
+        },
+        meeting: {
+          type: 'meeting.gather',
+          message: '외부 트리거: 긴급 편집회의 — 전원 중앙 회의 테이블로 집결!'
+        }
+      };
+
+      const jsonEditor = document.getElementById('jsonEditor');
+      const apiFeedback = document.getElementById('apiFeedback');
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.onclick = () => {
+          const payload = PRESETS[btn.dataset.preset];
+          if (!payload) return;
+          jsonEditor.value = JSON.stringify(payload, null, 2);
+          window.AgentOffice.emit(payload);
+          apiFeedback.className = 'api-feedback';
+          apiFeedback.textContent = `✓ 주입 완료: ${payload.type} (${new Date().toTimeString().slice(0, 8)})`;
+        };
+      });
+
+      document.getElementById('btnInjectQuick').onclick = () => {
+        switchTab('api');
+        const payload = PRESETS['cto-reject'];
+        jsonEditor.value = JSON.stringify(payload, null, 2);
+        window.AgentOffice.emit(payload);
+        apiFeedback.className = 'api-feedback';
+        apiFeedback.textContent = `✓ 샘플 이벤트 주입 완료 — 우측 편집기에서 JSON을 자유롭게 수정해 발사할 수 있습니다.`;
+      };
+
+      document.getElementById('btnEmitJson').onclick = () => {
+        try {
+          const parsed = JSON.parse(jsonEditor.value);
+          window.AgentOffice.emit(parsed);
+          apiFeedback.className = 'api-feedback';
+          apiFeedback.textContent = `✓ emit 성공 (${parsed.type || 'event'})`;
+        } catch (err) {
+          apiFeedback.className = 'api-feedback err';
+          apiFeedback.textContent = `✕ JSON 문법 오류: ${err.message}`;
+        }
+      };
+
+      document.getElementById('btnFormatJson').onclick = () => {
+        try {
+          jsonEditor.value = JSON.stringify(JSON.parse(jsonEditor.value), null, 2);
+          apiFeedback.textContent = '';
+        } catch (err) {
+          apiFeedback.className = 'api-feedback err';
+          apiFeedback.textContent = `✕ JSON 파싱 실패: ${err.message}`;
+        }
+      };
+
+      document.getElementById('btnWsConnect').onclick = () => {
+        const url = document.getElementById('wsUrlInput').value.trim();
+        window.AgentOffice.connectWebSocket(url);
+      };
+
+      // ============================================================
+      // 8. Public Integration API: window.AgentOffice
+      // ============================================================
+      window.AgentOffice = {
+        agents: AGENTS_CONFIG.map((a) => a.id),
+        emit(event) {
+          if (typeof event === 'string') event = JSON.parse(event);
+          applyEvent(event);
+          return this.getState();
+        },
+        setAgentState(agentId, state, message) {
+          applyEvent({ type: 'agent.state', agent: agentId, state, message });
+        },
+        sendPacket(from, to, label, kind = 'data', message) {
+          applyEvent({ type: 'packet.send', from, to, label, kind, message });
+        },
+        gatherMeeting(message) {
+          applyEvent({ type: 'meeting.gather', message });
+        },
+        playScenario(name = 'standard') {
+          startScenario(name, false);
+        },
+        pause() {
+          sim.running = false;
+          updatePlayUI();
+        },
+        resume() {
+          sim.running = true;
+          updatePlayUI();
+        },
+        setSpeed(mult) {
+          setSpeed(mult >= 2 ? 2 : 1);
+        },
+        reset() {
+          startScenario('standard', false);
+        },
+        connectWebSocket(url) {
+          const wsStatus = document.getElementById('wsStatus');
+          if (!url) return;
+          if (sim.ws) { try { sim.ws.close(); } catch (_) {} sim.ws = null; }
+          try {
+            wsStatus.className = 'api-feedback';
+            wsStatus.textContent = `연결 시도 중: ${url} ...`;
+            const ws = new WebSocket(url);
+            ws.onopen = () => {
+              sim.ws = ws;
+              sim.running = false; // pause mock autoplay once real stream connects
+              updatePlayUI();
+              wsStatus.className = 'api-feedback';
+              wsStatus.textContent = `✓ 실시간 연결됨 (${url}) — 자동 시나리오 중지, 외부 이벤트 대기`;
+              pushLog('hub', '연동', `WebSocket 브리지 연결됨: ${url}`, 'approve');
+            };
+            ws.onmessage = (msg) => {
+              try {
+                const ev = JSON.parse(msg.data);
+                applyEvent(ev);
+              } catch (e) {
+                pushLog('hub', '오류', `수신 JSON 파싱 실패: ${e.message}`, 'reject');
+              }
+            };
+            ws.onerror = () => {
+              wsStatus.className = 'api-feedback err';
+              wsStatus.textContent = `✕ 연결 실패 (${url}) — 로컬 브리지 서버가 실행 중인지 확인하세요.`;
+            };
+            ws.onclose = () => {
+              if (sim.ws === ws) sim.ws = null;
+              updatePlayUI();
+            };
+          } catch (err) {
+            wsStatus.className = 'api-feedback err';
+            wsStatus.textContent = `✕ WebSocket 오류: ${err.message}`;
+          }
+        },
+        getState() {
+          return {
+            running: sim.running,
+            speed: sim.speed,
+            stats: { ...sim.stats, execStatus: { ...sim.stats.execStatus } },
+            agents: Object.fromEntries(
+              Object.values(agents).map((a) => [a.id, { state: a.state, gx: +a.gx.toFixed(2), gy: +a.gy.toFixed(2), eventsHandled: a.eventsHandled }])
+            )
+          };
+        }
+      };
+
+      // Boot
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      renderRoster();
+      updateExecBadges();
+      startScenario('standard', false);
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>

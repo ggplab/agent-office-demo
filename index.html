@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Office — 스타일 샘플 선택 갤러리</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.12), transparent 42%),
+                  radial-gradient(circle at 82% 88%, rgba(168, 85, 247, 0.10), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 24px 64px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 15px; margin-top: 6px; }
+    .meta-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-bottom: 36px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    }
+    .thumb {
+      height: 175px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .thumb-1 {
+      background: linear-gradient(135deg, #0b1220 0%, #172554 55%, #1e1b4b 100%);
+    }
+    .thumb-2 {
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0 2px, transparent 2px 4px),
+                  linear-gradient(135deg, #1b1628 0%, #2d1f3d 55%, #1f2e3b 100%);
+    }
+    .thumb-3 {
+      background: linear-gradient(135deg, #faf8f4 0%, #f1ede4 100%);
+      color: #1c1917;
+    }
+    .thumb-preview {
+      width: 84%;
+      height: 120px;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .thumb-1 .thumb-preview {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .thumb-2 .thumb-preview {
+      background: #141020;
+      border: 3px solid #facc15;
+      border-radius: 2px;
+      box-shadow: 4px 4px 0 #090710;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .thumb-3 .thumb-preview {
+      background: #ffffff;
+      border: 1px solid #d6d3d1;
+      box-shadow: 0 6px 18px rgba(28, 25, 23, 0.08);
+    }
+    .mini-nodes { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .mini-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .c-blue { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .c-purple { background: rgba(192,132,252,0.18); color: #e9d5ff; border: 1px solid rgba(192,132,252,0.4); }
+    .c-green { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+    .c-px { background: #312e81; color: #fde047; border: 2px solid #818cf8; border-radius: 0; }
+    .c-warm { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .c-warm-ok { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
+
+    .body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+    .num { font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
+    .card h2 { font-size: 20px; font-weight: 800; margin: 4px 0 8px; }
+    .desc { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; }
+    .points { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; font-size: 13px; color: var(--muted); }
+    .points li::before { content: "• "; color: var(--accent); font-weight: 700; }
+    .actions { margin-top: auto; display: flex; gap: 10px; }
+    .btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.65);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+    .btn-ghost:hover { border-color: #64748b; }
+
+    .guide {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+    }
+    .guide h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    code {
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: #64748b;
+    }
+    footer a { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="badge">MIT Open Source · No-Build Interactive Samples</div>
+        <h1>Agent Office — 스타일 샘플 선택 보드</h1>
+        <p class="subtitle">수집 → 초안 → CTO · CSO · COO 협업·검수·반려 루프를 3가지 비주얼 스타일로 비교합니다.</p>
+      </div>
+      <div class="meta-pills">
+        <span class="pill">단일 HTML (로컬 바로 실행)</span>
+        <span class="pill">실전 연동: window.AgentOffice.emit()</span>
+        <span class="pill">상업/유튜브 촬영 안전 (MIT)</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="thumb thumb-1">
+          <div class="thumb-preview">
+            <div style="font-size:11px;color:#38bdf8;font-weight:700;">ISOMETRIC 2.5D · DARK STUDIO</div>
+            <div class="mini-nodes">
+              <span class="mini-chip c-blue">수집</span>
+              <span class="mini-chip c-blue">초안</span>
+              <span class="mini-chip c-purple">CTO</span>
+              <span class="mini-chip c-purple">CSO</span>
+              <span class="mini-chip c-green">COO</span>
+            </div>
+            <div style="font-size:11px;color:#94a3b8;">60fps 아이소메트릭 오피스 · 패킷 이동 · WS 브리지</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="num">Sample 01</div>
+          <h2>아이소메트릭 다크 스튜디오</h2>
+          <p class="desc">유튜브 촬영 화면에서 가장 선명하게 돋보이는 모던 다크 2D 아이소메트릭 오피스입니다.</p>
+          <ul class="points">
+            <li>좌측 제작 윙 ↔ 중앙 회의 테이블 ↔ 우측 임원 검수 윙</li>
+            <li>반려→재검수 루프(오렌지 패킷 역주행) 원클릭 체험</li>
+            <li>우측 실전 연동 탭(`emit()` + WebSocket 브리지 UI)</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-primary" href="./01-isometric-dark-studio.html">열어서 확인하기 →</a>
+            <a class="btn btn-ghost" href="./01-isometric-dark-studio.html" target="_blank" rel="noopener">새 탭</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb thumb-2">
+          <div class="thumb-preview">
+            <div style="font-size:11px;color:#facc15;font-weight:700;">16-BIT PIXEL ART · RETRO</div>
+            <div class="mini-nodes">
+              <span class="mini-chip c-px">RES</span>
+              <span class="mini-chip c-px">WRT</span>
+              <span class="mini-chip c-px">CTO</span>
+              <span class="mini-chip c-px">CSO</span>
+              <span class="mini-chip c-px">COO</span>
+            </div>
+            <div style="font-size:11px;color:#a5b4fc;">오리지널 코드 도트 스프라이트 · JSONL 터미널 로그</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="num">Sample 02</div>
+          <h2>16비트 도트 픽셀아트 오피스</h2>
+          <p class="desc">Pixel Agents 감성의 레트로 게임 오피스를 100% 자체 코드 도트로 구현해 저작권 부담이 없습니다.</p>
+          <ul class="points">
+            <li>픽셀 캐릭터 걷기·타이핑·점프·반려 느낌표 애니메이션</li>
+            <li>Claude Code <code>.jsonl</code> 스타일 실시간 터미널 로그</li>
+            <li>친근하고 재미있는 유튜브 와우포인트 톤</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-primary" href="./02-pixel-art-retro.html">열어서 확인하기 →</a>
+            <a class="btn btn-ghost" href="./02-pixel-art-retro.html" target="_blank" rel="noopener">새 탭</a>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="thumb thumb-3">
+          <div class="thumb-preview">
+            <div style="font-size:11px;color:#2563eb;font-weight:700;">EDITORIAL NEWSROOM · WARM PAPER</div>
+            <div class="mini-nodes">
+              <span class="mini-chip c-warm">취재·수집</span>
+              <span class="mini-chip c-warm">원고 초안</span>
+              <span class="mini-chip c-warm-ok">CTO·CSO·COO 승인</span>
+            </div>
+            <div style="font-size:11px;color:#57534e;">밝은 편집국 데스크 플로우 · 검수 체크리스트</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="num">Sample 03</div>
+          <h2>웜페이퍼 에디토리얼 뉴스룸</h2>
+          <p class="desc">기자·출판·비즈니스 보고에 잘 어울리는 밝고 정돈된 웜페이퍼 편집국 관제 대시보드입니다.</p>
+          <ul class="points">
+            <li>취재 → 원고 → 임원 검수 체크리스트 → 발행 4단계</li>
+            <li>원고 버전(<code>v1.2 → v1.3</code>) 및 반려 사유가 한눈에 표시</li>
+            <li>실무 화면·발표 자료에 그대로 끼워 넣기 좋은 톤</li>
+          </ul>
+          <div class="actions">
+            <a class="btn btn-primary" href="./03-editorial-newsroom-warm.html">열어서 확인하기 →</a>
+            <a class="btn btn-ghost" href="./03-editorial-newsroom-warm.html" target="_blank" rel="noopener">새 탭</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="guide">
+      <h3>현장 시연 &amp; 실전 이식 가이드</h3>
+      <div class="guide-grid">
+        <div>
+          <strong>1. 미팅 현장 비교 방법</strong><br />
+          각 카드를 새 탭으로 띄워 두고 상단의 <code>⚡ 반려→재검수 체험</code> 버튼을 눌러 스타일별 모션과 가독성을 바로 비교합니다.
+        </div>
+        <div>
+          <strong>2. 실제 에이전트 로그 연결</strong><br />
+          3개 샘플 모두 공통 인터페이스 <code>window.AgentOffice.emit(event)</code>를 지원합니다. 홈서버의 Claude Code 훅이나 n8n 웹훅을 얇은 로컬 브리지로 붙이면 즉시 라이브 관제판이 됩니다.
+        </div>
+        <div>
+          <strong>3. 오픈소스 라이브 보완</strong><br />
+          Claude Code 세팅 완료 후 터미널에서 <code>npx pixel-agents</code>(MIT)를 추가로 띄우면 실제 <code>.jsonl</code> 세션 파일 연동도 1분 안에 함께 시연할 수 있습니다.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Agent Office Demo · MIT License · <a href="https://github.com/ggplab/agent-office-demo" target="_blank" rel="noopener">github.com/ggplab/agent-office-demo</a>
+    </footer>
+  </div>
+</body>
+</html>

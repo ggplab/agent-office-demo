@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>02 · Pixel Art Retro Office — AI 에디토리얼 에이전트 팀</title>
+<style>
+  :root {
+    --bg-deep: #0b0e16;
+    --bg-panel: #131926;
+    --bg-card: #1a2234;
+    --bg-terminal: #090d14;
+    --border-dark: #07090f;
+    --border-mid: #2b3752;
+    --border-hi: #415278;
+    --text-main: #edf2ff;
+    --text-sub: #9aa8c7;
+    --text-dim: #647496;
+
+    --cyan: #22d3ee;
+    --yellow: #facc15;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --green: #22c55e;
+    --orange: #fb923c;
+    --red: #ef4444;
+    --amber: #f59e0b;
+
+    --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Retro pixel-stepped border helper */
+  .px-box {
+    border: 2px solid var(--border-mid);
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.05),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+      0 4px 0 rgba(0, 0, 0, 0.45);
+    border-radius: 0;
+  }
+
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 25% 15%, rgba(34, 211, 238, 0.06), transparent 45%),
+      radial-gradient(circle at 80% 85%, rgba(168, 85, 247, 0.06), transparent 45%),
+      var(--bg-deep);
+  }
+
+  /* ===== TOP CONTROL BAR ===== */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #101521;
+    border-bottom: 3px solid #26314a;
+    box-shadow: 0 3px 0 #06080d;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #1a2234;
+    border: 2px solid #334366;
+    color: var(--text-sub);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.08), 0 2px 0 #07090f;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .back-link:hover {
+    background: #232f47;
+    color: #fff;
+    border-color: var(--cyan);
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-title h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .retro-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: #1d2b1f;
+    color: #4ade80;
+    border: 1px solid #2f6b3d;
+    letter-spacing: 0.06em;
+  }
+
+  .topbar-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 12px;
+    color: var(--text-main);
+    background: #1d263a;
+    border: 2px solid #38496e;
+    box-shadow:
+      inset 2px 2px 0 rgba(255,255,255,0.08),
+      inset -2px -2px 0 rgba(0,0,0,0.4),
+      0 2px 0 #06080d;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.06s, background 0.12s, border-color 0.12s;
+    user-select: none;
+    line-height: 1.1;
+  }
+  .btn:hover {
+    background: #26334d;
+    border-color: #5b74a8;
+  }
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,0.35);
+  }
+  .btn.active {
+    background: #1e3a5f;
+    border-color: var(--cyan);
+    color: #e0f9ff;
+  }
+  .btn-warn {
+    background: #3a1f12;
+    border-color: #ea580c;
+    color: #fed7aa;
+  }
+  .btn-warn:hover {
+    background: #4f2814;
+    border-color: #fb923c;
+    color: #fff;
+  }
+  .btn-jsonl {
+    background: #1d1b3a;
+    border-color: #7c3aed;
+    color: #e9d5ff;
+  }
+  .btn-jsonl:hover {
+    background: #2a2554;
+    border-color: #a855f7;
+    color: #fff;
+  }
+  .btn-mono {
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  /* ===== MAIN WORKSPACE GRID ===== */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 390px;
+    gap: 14px;
+    padding: 14px 16px 16px;
+    max-width: 1680px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1120px) {
+    .workspace {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ===== STAGE COLUMN ===== */
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .crt-cabinet {
+    position: relative;
+    background: #0d121d;
+    border: 3px solid #2e3b59;
+    box-shadow:
+      inset 0 0 0 3px #070a10,
+      0 6px 0 #05070c,
+      0 14px 34px rgba(0, 0, 0, 0.55);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cabinet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-sub);
+    padding: 0 2px;
+    flex-wrap: wrap;
+  }
+
+  .hud-pills {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #141c2c;
+    border: 1px solid #2b3854;
+    padding: 3px 8px;
+    color: #cbd5e1;
+  }
+
+  .led-dot {
+    width: 7px;
+    height: 7px;
+    display: inline-block;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+  }
+  .led-dot.paused {
+    background: var(--amber);
+    box-shadow: 0 0 6px var(--amber);
+  }
+  .led-dot.alert {
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    animation: blinkLed 0.5s steps(2) infinite;
+  }
+
+  @keyframes blinkLed {
+    0% { opacity: 1; }
+    100% { opacity: 0.25; }
+  }
+
+  .crt-toggle {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-sub);
+    background: #141c2c;
+    border: 1px solid #2f3e5e;
+    padding: 3px 8px;
+  }
+  .crt-toggle.on {
+    color: #86efac;
+    border-color: #2f6b3d;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 400 / 260;
+    background: #181c28;
+    border: 3px solid #070a10;
+    overflow: hidden;
+  }
+
+  #officeCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  /* Subtle optional CRT scanlines */
+  .crt-scanlines {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.13) 3px,
+      rgba(0, 0, 0, 0.13) 4px
+    );
+    opacity: 0.55;
+    transition: opacity 0.15s;
+  }
+  .crt-scanlines.off {
+    opacity: 0;
+  }
+
+  .crt-vignette {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 42px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Stage Footer: Roster Legend + Pipeline Progress */
+  .stage-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: var(--bg-panel);
+    flex-wrap: wrap;
+  }
+
+  .roster-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .roster-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #182133;
+    border: 1px solid #2d3b59;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dbe6ff;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .roster-chip:hover,
+  .roster-chip.selected {
+    border-color: var(--cyan);
+    background: #1f2d47;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border: 1px solid rgba(0,0,0,0.6);
+    flex-shrink: 0;
+  }
+
+  .stage-hint {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ===== RIGHT SIDE PANEL ===== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .panel-card {
+    background: var(--bg-panel);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 2px solid #232e46;
+    padding-bottom: 8px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #f1f5f9;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .summary-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    background: #1c263b;
+    border: 1px solid #35476b;
+    color: #cbd5e1;
+  }
+  .summary-badge.ok {
+    background: #143322;
+    border-color: #22c55e;
+    color: #86efac;
+  }
+  .summary-badge.reject {
+    background: #3b1414;
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  .summary-badge.busy {
+    background: #36270e;
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+
+  /* Executive Traffic Light Cards */
+  .exec-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exec-card {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    background: var(--bg-card);
+    border: 2px solid #2a3652;
+    box-shadow: inset 1px 1px 0 rgba(255,255,255,0.04), 0 2px 0 #070a10;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .exec-card:hover {
+    background: #202a40;
+    border-color: #465b88;
+  }
+  .exec-card[data-status="review"] {
+    border-color: #b45309;
+    background: #221f1c;
+  }
+  .exec-card[data-status="approved"] {
+    border-color: #15803d;
+    background: #14251e;
+  }
+  .exec-card[data-status="rejected"] {
+    border-color: #dc2626;
+    background: #2b1518;
+  }
+
+  .exec-avatar-wrap {
+    width: 38px;
+    height: 38px;
+    background: #0e1422;
+    border: 2px solid #2b3854;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .exec-avatar-wrap canvas {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+  }
+
+  .exec-info {
+    min-width: 0;
+  }
+  .exec-head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .exec-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .exec-scope {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+  .exec-note {
+    margin-top: 3px;
+    font-size: 12px;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .traffic-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+
+  .traffic-lamps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 5px;
+    background: #0b0f18;
+    border: 1px solid #2b3752;
+  }
+
+  .lamp {
+    width: 9px;
+    height: 9px;
+    background: #242d40;
+    border: 1px solid #0b0f18;
+  }
+  .lamp.red.on {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+    animation: blinkLed 0.55s steps(2) infinite;
+  }
+  .lamp.amber.on {
+    background: #f59e0b;
+    box-shadow: 0 0 8px #f59e0b;
+    animation: blinkLed 0.8s steps(2) infinite;
+  }
+  .lamp.green.on {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border: 1px solid #3a4a6e;
+    background: #172033;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+  .status-pill.review {
+    background: #3d2a0d;
+    border-color: #f59e0b;
+    color: #fde68a;
+  }
+  .status-pill.approved {
+    background: #113320;
+    border-color: #22c55e;
+    color: #86efac;
+  }
+  .status-pill.rejected {
+    background: #3f1317;
+    border-color: #ef4444;
+    color: #fecaca;
+  }
+
+  /* ===== JSONL TERMINAL LOG ===== */
+  .terminal-card {
+    flex: 1;
+    min-height: 290px;
+  }
+
+  .term-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 6px;
+    background: #1a2336;
+    border: 1px solid #35476b;
+    color: var(--text-sub);
+  }
+  .mini-btn:hover,
+  .mini-btn.active {
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  .terminal-body {
+    flex: 1;
+    background: var(--bg-terminal);
+    border: 2px solid #222d44;
+    padding: 8px;
+    overflow-y: auto;
+    max-height: 360px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .log-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 6px;
+    background: rgba(255, 255, 255, 0.02);
+    border-left: 2px solid #2d3c5c;
+    word-break: break-word;
+  }
+  .log-row.state-rejected {
+    border-left-color: var(--red);
+    background: rgba(239, 68, 68, 0.08);
+  }
+  .log-row.state-approved {
+    border-left-color: var(--green);
+    background: rgba(34, 197, 94, 0.07);
+  }
+  .log-row.state-review {
+    border-left-color: var(--amber);
+    background: rgba(245, 158, 11, 0.06);
+  }
+
+  .log-time {
+    color: #64748b;
+    flex-shrink: 0;
+    font-size: 10.5px;
+    margin-top: 1px;
+  }
+
+  .log-role {
+    flex-shrink: 0;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 0 5px;
+    border: 1px solid transparent;
+  }
+  .log-role.collector { background: rgba(34,211,238,0.16); color: #67e8f9; border-color: rgba(34,211,238,0.4); }
+  .log-role.writer    { background: rgba(250,204,21,0.16); color: #fde047; border-color: rgba(250,204,21,0.4); }
+  .log-role.cto       { background: rgba(59,130,246,0.18); color: #93c5fd; border-color: rgba(59,130,246,0.45); }
+  .log-role.cso       { background: rgba(168,85,247,0.18); color: #d8b4fe; border-color: rgba(168,85,247,0.45); }
+  .log-role.coo       { background: rgba(34,197,94,0.16);  color: #86efac; border-color: rgba(34,197,94,0.45); }
+  .log-role.sys       { background: rgba(148,163,184,0.16); color: #cbd5e1; border-color: rgba(148,163,184,0.35); }
+
+  .log-state {
+    flex-shrink: 0;
+    font-size: 10px;
+    padding: 0 4px;
+    color: #94a3b8;
+    background: #141c2c;
+    border: 1px solid #26344f;
+  }
+  .log-state.rejected { color: #fca5a5; border-color: #991b1b; background: #2c1014; }
+  .log-state.approved { color: #86efac; border-color: #166534; background: #0e2819; }
+  .log-state.review   { color: #fde68a; border-color: #92400e; background: #2c1f0c; }
+
+  .log-msg {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: #e2e8f0;
+    line-height: 1.4;
+  }
+
+  .log-raw {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #93c5fd;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .api-strip {
+    background: #0c111c;
+    border: 1px solid #24304a;
+    padding: 7px 9px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #8ba0c9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .api-strip code {
+    color: #67e8f9;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ===== JSONL INJECTION MODAL ===== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 15, 0.76);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-dialog {
+    width: 100%;
+    max-width: 640px;
+    background: #131a29;
+    border: 3px solid #4c5f8a;
+    box-shadow: 0 12px 0 #05070c, 0 24px 60px rgba(0,0,0,0.7);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid #25314d;
+    padding-bottom: 10px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .jsonl-input {
+    width: 100%;
+    min-height: 145px;
+    background: #090d14;
+    border: 2px solid #2c3a57;
+    color: #a5f3fc;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 10px;
+    resize: vertical;
+  }
+  .jsonl-input:focus {
+    outline: none;
+    border-color: var(--cyan);
+  }
+
+  .modal-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .inject-feedback {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .inject-feedback.err { color: #fca5a5; }
+  .inject-feedback.ok  { color: #86efac; }
+
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #162238;
+    border: 2px solid var(--cyan);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 4px 0 #05070c;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s, transform 0.16s;
+    z-index: 80;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP CONTROL BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-link" href="./index.html">← 샘플 목록</a>
+      <div class="brand-title">
+        <h1>02 · Pixel Art Retro Office <span class="retro-tag">16-BIT ORIGINAL</span></h1>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <button id="btnPlayPause" class="btn active" type="button">⏸ 일시정지</button>
+      <button id="btnSpeed" class="btn btn-mono" type="button">1x</button>
+      <button id="btnReset" class="btn" type="button">↺ 처음부터</button>
+      <button id="btnRejectDemo" class="btn btn-warn" type="button">⚡ 반려→재검수 체험</button>
+      <button id="btnInjectModal" class="btn btn-jsonl" type="button">📡 JSONL 이벤트 주입</button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE -->
+  <main class="workspace">
+    <!-- LEFT: 16-BIT PIXEL OFFICE STAGE -->
+    <section class="stage-col">
+      <div class="crt-cabinet">
+        <div class="cabinet-header">
+          <div class="hud-pills">
+            <span class="hud-pill"><span id="runLed" class="led-dot"></span><span id="hudRunText">LIVE · AUTO PIPELINE</span></span>
+            <span class="hud-pill">STAGE: <strong id="hudStage" style="color:#facc15;">01 · SIGNAL COLLECT</strong></span>
+            <span class="hud-pill">DOC: <strong id="hudDocVer" style="color:#67e8f9;">v1.2</strong></span>
+          </div>
+          <button id="btnCrtToggle" class="crt-toggle on" type="button">CRT SCAN: ON</button>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="officeCanvas" width="1200" height="780" aria-label="16비트 픽셀아트 AI 에디토리얼 에이전트 오피스"></canvas>
+          <div id="crtScanlines" class="crt-scanlines"></div>
+          <div class="crt-vignette"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer px-box">
+        <div class="roster-strip" id="rosterStrip">
+          <button class="roster-chip" data-agent="collector" type="button"><span class="swatch" style="background:#22d3ee"></span>수집 (리서처)</button>
+          <button class="roster-chip" data-agent="writer" type="button"><span class="swatch" style="background:#facc15"></span>초안 (작가·베레모)</button>
+          <button class="roster-chip" data-agent="cto" type="button"><span class="swatch" style="background:#3b82f6"></span>CTO (기술·안경)</button>
+          <button class="roster-chip" data-agent="cso" type="button"><span class="swatch" style="background:#a855f7"></span>CSO (전략·독자)</button>
+          <button class="roster-chip" data-agent="coo" type="button"><span class="swatch" style="background:#22c55e"></span>COO (일정·운영)</button>
+        </div>
+        <span class="stage-hint">캐릭터·카드를 클릭하면 포커스됩니다 · 100% 자체 코드 도트 그래픽</span>
+      </div>
+    </section>
+
+    <!-- RIGHT: EXECUTIVE TRAFFIC LIGHTS & JSONL TERMINAL -->
+    <aside class="side-panel">
+      <!-- Executive Traffic Light Panel -->
+      <section class="panel-card px-box">
+        <div class="panel-header">
+          <h2 class="panel-title">🚦 임원 검수 신호등 (CTO · CSO · COO)</h2>
+          <span id="execSummaryBadge" class="summary-badge">0/3 대기</span>
+        </div>
+
+        <div class="exec-list">
+          <div class="exec-card" id="card-cto" data-agent="cto" data-status="idle">
+            <div class="exec-avatar-wrap"><canvas id="avatar-cto" width="16" height="20"></canvas></div>
+            <div class="exec-info">
+              <div class="exec-head">
+                <span class="exec-name">CTO</span>
+                <span class="exec-scope">기술·자동화 검수</span>
+              </div>
+              <div class="exec-note" id="note-cto">초안 전달 대기 중</div>
+            </div>
+            <div class="traffic-box">
+              <div class="traffic-lamps">
+                <span class="lamp red" id="lamp-cto-red"></span>
+                <span class="lamp amber" id="lamp-cto-amber"></span>
+                <span class="lamp green" id="lamp-cto-green"></span>
+              </div>
+              <span class="status-pill" id="pill-cto">대기</span>
+            </div>
+          </div>
+
+          <div class="exec-card" id="card-cso" data-agent="cso" data-status="idle">
+            <div class="exec-avatar-wrap"><canvas id="avatar-cso" width="16" height="20"></canvas></div>
+            <div class="exec-info">
+              <div class="exec-head">
+                <span class="exec-name">CSO</span>
+                <span class="exec-scope">전략·독자 관점 검수</span>
+              </div>
+              <div class="exec-note" id="note-cso">초안 전달 대기 중</div>
+            </div>
+            <div class="traffic-box">
+              <div class="traffic-lamps">
+                <span class="lamp red" id="lamp-cso-red"></span>
+                <span class="lamp amber" id="lamp-cso-amber"></span>
+                <span class="lamp green" id="lamp-cso-green"></span>
+              </div>
+              <span class="status-pill" id="pill-cso">대기</span>
+            </div>
+          </div>
+
+          <div class="exec-card" id="card-coo" data-agent="coo" data-status="idle">
+            <div class="exec-avatar-wrap"><canvas id="avatar-coo" width="16" height="20"></canvas></div>
+            <div class="exec-info">
+              <div class="exec-head">
+                <span class="exec-name">COO</span>
+                <span class="exec-scope">일정·운영 검수</span>
+              </div>
+              <div class="exec-note" id="note-coo">초안 전달 대기 중</div>
+            </div>
+            <div class="traffic-box">
+              <div class="traffic-lamps">
+                <span class="lamp red" id="lamp-coo-red"></span>
+                <span class="lamp amber" id="lamp-coo-amber"></span>
+                <span class="lamp green" id="lamp-coo-green"></span>
+              </div>
+              <span class="status-pill" id="pill-coo">대기</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Claude Code .jsonl Live Event Terminal -->
+      <section class="panel-card terminal-card px-box">
+        <div class="panel-header">
+          <h2 class="panel-title">📟 .jsonl 실시간 이벤트 로그</h2>
+          <div class="term-actions">
+            <button id="btnRawToggle" class="mini-btn" type="button">RAW JSONL</button>
+            <button id="btnClearLog" class="mini-btn" type="button">CLEAR</button>
+          </div>
+        </div>
+
+        <div id="terminalLog" class="terminal-body" role="log" aria-live="polite"></div>
+
+        <div class="api-strip">
+          <code title="실전 연동 API">window.AgentOffice.emit({agent, state, bubble, target, packet, log})</code>
+          <button id="btnCopyApi" class="mini-btn" type="button">복사</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- JSONL INJECTION MODAL -->
+<div id="injectModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="injectModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h2 id="injectModalTitle">📡 JSONL 이벤트 주입 — window.AgentOffice.emit()</h2>
+      <button id="btnCloseModal" class="mini-btn" type="button">닫기 ✕</button>
+    </div>
+
+    <div class="preset-row">
+      <button class="mini-btn" data-preset="reject" type="button">⚡ CTO 반려 + 역주행</button>
+      <button class="mini-btn" data-preset="revise" type="button">✍️ 초안 v1.3 수정 송신</button>
+      <button class="mini-btn" data-preset="approve" type="button">✅ CTO 재검수 승인</button>
+      <button class="mini-btn" data-preset="standup" type="button">🪑 전원 회의 테이블 소집 (멀티라인)</button>
+    </div>
+
+    <textarea id="jsonlTextarea" class="jsonl-input" spellcheck="false"></textarea>
+
+    <div class="modal-foot">
+      <span id="injectFeedback" class="inject-feedback">한 줄에 JSON 객체 1개(JSONL)씩 입력하면 순서대로 emit()됩니다.</span>
+      <div style="display:flex;gap:8px;">
+        <button id="btnCancelModal" class="btn" type="button">취소</button>
+        <button id="btnRunInject" class="btn btn-jsonl" type="button">▶ emit() 주입 실행</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. LOGICAL PIXEL CANVAS SETUP (400 x 260 logical -> 1200 x 780 display, 3x)
+  // =========================================================================
+  const LOGICAL_W = 400;
+  const LOGICAL_H = 260;
+  const SCALE = 3;
+
+  const displayCanvas = document.getElementById('officeCanvas');
+  const dctx = displayCanvas.getContext('2d');
+  dctx.imageSmoothingEnabled = false;
+
+  const bufCanvas = document.createElement('canvas');
+  bufCanvas.width = LOGICAL_W;
+  bufCanvas.height = LOGICAL_H;
+  const pctx = bufCanvas.getContext('2d');
+  pctx.imageSmoothingEnabled = false;
+
+  // =========================================================================
+  // 2. ORIGINAL 16-BIT SPRITE ENGINE (100% CODE-DRAWN PIXEL MATRICES)
+  // =========================================================================
+  // Each sprite is 16x20 logical pixels. Keys map to per-character palettes.
+  // Keys:
+  //   K = dark outline / shoes   H = hair main       h = hair highlight
+  //   S = skin main              s = skin shadow     E = eyes
+  //   B = hat/beret/accessory    b = accessory shade
+  //   C = shirt/jacket main      c = shirt shade     W = collar/white accent
+  //   P = pants main             p = pants shade     G = glasses glint
+  //   M = magnifying glass / prop
+
+  const CHAR_PALETTES = {
+    collector: {
+      K: '#121622', H: '#1e293b', h: '#334155', S: '#fbd3b0', s: '#e2a87c',
+      E: '#0f172a', B: '#22d3ee', b: '#0891b2', C: '#06b6d4', c: '#0e7490',
+      W: '#ecfeff', P: '#1e3a5f', p: '#152842', G: '#67e8f9', M: '#e2e8f0'
+    },
+    writer: {
+      K: '#14131c', H: '#6b3a1e', h: '#8f522d', S: '#fde0c2', s: '#e4b387',
+      E: '#1c1917', B: '#dc2626', b: '#991b1b', C: '#facc15', c: '#ca8a04',
+      W: '#fffbeb', P: '#334155', p: '#1e293b', G: '#fef08a', M: '#f8fafc'
+    },
+    cto: {
+      K: '#0f1420', H: '#181e2c', h: '#334155', S: '#f7cfa8', s: '#daa275',
+      E: '#0f172a', B: '#93c5fd', b: '#1d4ed8', C: '#3b82f6', c: '#1d4ed8',
+      W: '#dbeafe', P: '#1f2937', p: '#111827', G: '#e0f2fe', M: '#38bdf8'
+    },
+    cso: {
+      K: '#14111f', H: '#2e1065', h: '#4c1d95', S: '#fbd6b5', s: '#dfa87c',
+      E: '#1e1b4b', B: '#f59e0b', b: '#b45309', C: '#a855f7', c: '#7e22ce',
+      W: '#f3e8ff', P: '#27273a', p: '#181826', G: '#e9d5ff', M: '#fcd34d'
+    },
+    coo: {
+      K: '#101815', H: '#451a03', h: '#713f12', S: '#fce0c4', s: '#e0ad80',
+      E: '#14261c', B: '#86efac', b: '#166534', C: '#22c55e', c: '#15803d',
+      W: '#f0fdf4', P: '#293548', p: '#1b2432', G: '#bbf7d0', M: '#cbd5e1'
+    }
+  };
+
+  // Head layers (16x10) customized per role so silhouettes are instantly distinct
+  const HEADS = {
+    collector: [
+      '.....KKKKKK.....',
+      '....KHHhHHHK....',
+      '...KHHBBBBHHK...',
+      '...KHHKKKKHHK...',
+      '..KBBSSSSSSBBK..',
+      '..KBKSEssESKBK..',
+      '...KSSSSSSSSK...',
+      '...KSSsSSsSSK...',
+      '....KSSSSSSK....',
+      '.....KKKKKK.....'
+    ],
+    writer: [
+      '......KK........',
+      '...KKBBBBBBKK...',
+      '..KBBbBBBBbBBK..',
+      '..KbbBBBBBBbbK..',
+      '...KHHhHHhHHK...',
+      '...KHSEssESHK...',
+      '...KSSSSSSSSK...',
+      '...KSSsSSsSSK...',
+      '....KSSSSSSK....',
+      '.....KKKKKK.....'
+    ],
+    cto: [
+      '.....KKKKKK.....',
+      '....KHHhHHHK....',
+      '...KHHHHHHHHK...',
+      '...KHHSSSSHHK...',
+      '...KSKKSSKKSK...',
+      '..KKKGGKKGGKKK..',
+      '...KSKKssKKSK...',
+      '...KSSSSSSSSK...',
+      '....KSSSSSSK....',
+      '.....KKKKKK.....'
+    ],
+    cso: [
+      '....KKKKKKKK....',
+      '...KHHhHHHHHK...',
+      '..KHHHHHHHHHHK..',
+      '..KHHSSSSSSHHK..',
+      '..KHSSEssESSHK..',
+      '..KHSSSSSSSSHK..',
+      '...KSSsSSsSSK...',
+      '...KSSSSSSSSK...',
+      '....KSSSSSSK....',
+      '.....KKKKKK.....'
+    ],
+    coo: [
+      '.....KKKKKK.....',
+      '...KKHHhHHHKK...',
+      '...KHHHHHHHHK...',
+      '...KHSSSSSSHK...',
+      '...KSSEssESSK...',
+      '...KSSSSSSSSK...',
+      '...KSSsSSsSSK...',
+      '....KSSSSSSK....',
+      '....KSSSSSSK....',
+      '.....KKKKKK.....'
+    ]
+  };
+
+  // Blinking eye variant helper (replaces E with S on row 5)
+  function makeBlinkHead(headRows) {
+    return headRows.map((row, idx) => (idx === 4 || idx === 5) ? row.replace(/E/g, 's') : row);
+  }
+
+  // Body layers (16x10) for each animation pose
+  const BODIES = {
+    idle0: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '..KCCcCCCCcCCK..',
+      '..KSCcCCCCcCSK..',
+      '..KSScCCCCcSSK..',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....'
+    ],
+    idle1: [
+      '....KCWBBWCK....',
+      '...KCCcWWcCCK...',
+      '..KCCcCCCCcCCK..',
+      '..KSCcCCCCcCSK..',
+      '..KSScCCCCcSSK..',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....'
+    ],
+    walk0: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '.KSSCcCCCCcCCK..',
+      '..KKCcCCCCcCSK..',
+      '....KCCCCCCSSK..',
+      '...KKPPPPPPKK...',
+      '...KPPpKKpPPK...',
+      '..KPPK....KPPK..',
+      '..KKK......KKK..',
+      '................'
+    ],
+    walk1: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '..KCCcCCCCcCCK..',
+      '..KSCcCCCCcCSK..',
+      '..KSScCCCCcSSK..',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KKK..KKK....',
+      '................'
+    ],
+    walk2: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '..KCCcCCCCcSSK..',
+      '..KSCcCCCCcKK...',
+      '..KSSCCCCCCK....',
+      '...KKPPPPPPKK...',
+      '...KPPpKKpPPK...',
+      '...KPPK..KPPK...',
+      '....KKK..KKK....',
+      '................'
+    ],
+    type0: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '..KCCcCCCCcCCK..',
+      '.KSSCcCCCCcCSK..',
+      '.KK.KcCCCCcSSK..',
+      '....KPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....',
+      '................'
+    ],
+    type1: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCK..',
+      '..KCCcCCCCcCCK..',
+      '..KSCcCCCCcCSSK.',
+      '..KSScCCCCcK.KK.',
+      '...KKPPPPPPK....',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....',
+      '................'
+    ],
+    review0: [
+      '...KKCWBBWCKK...',
+      '..KCCcCWWCcCCKM.',
+      '..KCCcCCCCcCCMK.',
+      '..KSCcCCCCcSSK..',
+      '..KSScCCCCcKK...',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....',
+      '................'
+    ],
+    review1: [
+      '...KKCWBBWCKK.M.',
+      '..KCCcCWWCcCCMK.',
+      '..KCCcCCCCcCSK..',
+      '..KSCcCCCCcSSK..',
+      '..KSScCCCCcKK...',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '....KPPKKPPK....',
+      '....KKKKKKKK....',
+      '................'
+    ],
+    jump0: [
+      '.KK.KCWBBWCK.KK.',
+      'KSSKCCcWWcCCKSSK',
+      '.KKCCCcCCcCCCKK.',
+      '...KCCCCCCCCK...',
+      '....KPPPPPPK....',
+      '...KPPpKKpPPK...',
+      '..KPPK....KPPK..',
+      '..KKK......KKK..',
+      '................',
+      '................'
+    ],
+    alert0: [
+      '.KK.KCWBBWCK.KK.',
+      'KSSKCCcWWcCCKSSK',
+      '..KKCCcCCcCCKK..',
+      '...KCCCCCCCCK...',
+      '...KKPPPPPPKK...',
+      '....KPPppPPK....',
+      '...KPPK..KPPK...',
+      '...KKK....KKK...',
+      '................',
+      '................'
+    ]
+  };
+
+  function drawPixelSprite(ctx, roleId, pose, x, y, opts = {}) {
+    const pal = CHAR_PALETTES[roleId];
+    const headBase = HEADS[roleId];
+    const head = opts.blink ? makeBlinkHead(headBase) : headBase;
+    const body = BODIES[pose] || BODIES.idle0;
+    const flip = !!opts.flip;
+    const bobY = opts.bobY || 0;
+    const shakeX = opts.shakeX || 0;
+    const startX = Math.round(x - 8 + shakeX);
+    const startY = Math.round(y - 20 + bobY);
+
+    const drawGrid = (rows, offsetY) => {
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (ch === '.') continue;
+          const color = pal[ch];
+          if (!color) continue;
+          const px = flip ? (startX + 15 - c) : (startX + c);
+          const py = startY + offsetY + r;
+          if (opts.clipBottomY !== undefined && py >= opts.clipBottomY) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect(px, py, 1, 1);
+        }
+      }
+    };
+
+    drawGrid(head, 0);
+    drawGrid(body, 10);
+  }
+
+  // Render mini pixel portraits into the 3 executive cards
+  function renderExecutivePortraits() {
+    ['cto', 'cso', 'coo'].forEach((id) => {
+      const cv = document.getElementById('avatar-' + id);
+      if (!cv) return;
+      const c = cv.getContext('2d');
+      c.imageSmoothingEnabled = false;
+      c.clearRect(0, 0, cv.width, cv.height);
+      drawPixelSprite(c, id, 'idle0', 8, 20);
+    });
+  }
+
+  // =========================================================================
+  // 3. OFFICE ROOM ARCHITECTURE, DESKS & PROPS (400 x 260 LOGICAL)
+  // =========================================================================
+  const DESKS = {
+    collector: { id: 'collector', x: 24,  y: 96,  w: 52, h: 20, seatX: 50,  seatY: 100, accent: '#22d3ee', prop: 'radar' },
+    writer:    { id: 'writer',    x: 24,  y: 184, w: 52, h: 20, seatX: 50,  seatY: 188, accent: '#facc15', prop: 'lamp' },
+    cto:       { id: 'cto',       x: 322, y: 82,  w: 52, h: 20, seatX: 348, seatY: 86,  accent: '#3b82f6', prop: 'dual' },
+    cso:       { id: 'cso',       x: 322, y: 144, w: 52, h: 20, seatX: 348, seatY: 148, accent: '#a855f7', prop: 'chart' },
+    coo:       { id: 'coo',       x: 322, y: 206, w: 52, h: 20, seatX: 348, seatY: 210, accent: '#22c55e', prop: 'board' }
+  };
+
+  const MEETING_SEATS = {
+    collector: { x: 152, y: 138, facing: 1 },
+    writer:    { x: 152, y: 162, facing: 1 },
+    cto:       { x: 248, y: 132, facing: -1 },
+    cso:       { x: 248, y: 152, facing: -1 },
+    coo:       { x: 248, y: 172, facing: -1 }
+  };
+
+  const LANDMARKS = {
+    meeting:    { x: 200, y: 150 },
+    whiteboard: { x: 106, y: 68 },
+    coffee:     { x: 198, y: 224 },
+    server:     { x: 316, y: 68 }
+  };
+
+  const PLANTS = [
+    { x: 10,  y: 66,  size: 'lg' },
+    { x: 382, y: 66,  size: 'lg' },
+    { x: 14,  y: 240, size: 'md' },
+    { x: 294, y: 240, size: 'md' },
+    { x: 138, y: 64,  size: 'sm' }
+  ];
+
+  // Pre-render static wooden floor + upper wall to an offscreen cache for ultra-fast 60fps
+  const bgCache = document.createElement('canvas');
+  bgCache.width = LOGICAL_W;
+  bgCache.height = LOGICAL_H;
+  const bctx = bgCache.getContext('2d');
+  bctx.imageSmoothingEnabled = false;
+
+  function buildStaticBackground() {
+    // 1) Warm wooden floor tiles (y = 58..260)
+    const plankColors = ['#b77f4d', '#c28a56', '#ad7646', '#bc8451'];
+    for (let y = 58; y < LOGICAL_H; y += 8) {
+      const rowIdx = Math.floor((y - 58) / 8);
+      const offset = (rowIdx % 2) * 14;
+      for (let x = -14; x < LOGICAL_W + 28; x += 28) {
+        const col = plankColors[(rowIdx * 3 + Math.abs(x)) % plankColors.length];
+        bctx.fillStyle = col;
+        bctx.fillRect(x + offset, y, 28, 7);
+        // Subtle wood highlight pixel line
+        bctx.fillStyle = 'rgba(255, 236, 200, 0.08)';
+        bctx.fillRect(x + offset + 2, y + 1, 20, 1);
+        // Wood grain speck
+        bctx.fillStyle = 'rgba(72, 38, 15, 0.14)';
+        bctx.fillRect(x + offset + 8 + ((rowIdx * 7) % 10), y + 4, 5, 1);
+        // Vertical plank seam
+        bctx.fillStyle = '#8b5a30';
+        bctx.fillRect(x + offset, y, 1, 8);
+      }
+      // Horizontal plank seam
+      bctx.fillStyle = '#8f5d32';
+      bctx.fillRect(0, y + 7, LOGICAL_W, 1);
+    }
+
+    // 2) Upper Wall (y = 0..58)
+    // Ceiling trim
+    bctx.fillStyle = '#141926';
+    bctx.fillRect(0, 0, LOGICAL_W, 5);
+    bctx.fillStyle = '#252f47';
+    bctx.fillRect(0, 5, LOGICAL_W, 2);
+
+    // Wall plaster with subtle retro pixel pattern
+    bctx.fillStyle = '#2c364d';
+    bctx.fillRect(0, 7, LOGICAL_W, 37);
+    bctx.fillStyle = '#273046';
+    for (let wy = 9; wy < 43; wy += 6) {
+      for (let wx = (wy % 12 === 3 ? 4 : 0); wx < LOGICAL_W; wx += 12) {
+        bctx.fillRect(wx, wy, 6, 1);
+      }
+    }
+
+    // Wood wainscoting (y = 44..55)
+    bctx.fillStyle = '#734b2c';
+    bctx.fillRect(0, 44, LOGICAL_W, 2);
+    bctx.fillStyle = '#5c3b22';
+    bctx.fillRect(0, 46, LOGICAL_W, 9);
+    for (let x = 0; x < LOGICAL_W; x += 12) {
+      bctx.fillStyle = '#4c301b';
+      bctx.fillRect(x, 46, 1, 9);
+      bctx.fillStyle = '#6c4629';
+      bctx.fillRect(x + 1, 47, 1, 7);
+    }
+    // Baseboard & floor shadow
+    bctx.fillStyle = '#382213';
+    bctx.fillRect(0, 55, LOGICAL_W, 3);
+    bctx.fillStyle = 'rgba(20, 10, 4, 0.28)';
+    bctx.fillRect(0, 58, LOGICAL_W, 4);
+
+    // 3) Woven pixel rug under central meeting table
+    const rx = 134, ry = 104, rw = 132, rh = 86;
+    bctx.fillStyle = '#1e334a';
+    bctx.fillRect(rx, ry, rw, rh);
+    bctx.fillStyle = '#294663';
+    bctx.fillRect(rx + 2, ry + 2, rw - 4, rh - 4);
+    // Decorative pixel rug trim
+    bctx.fillStyle = '#d9b98b';
+    bctx.fillRect(rx + 4, ry + 4, rw - 8, 2);
+    bctx.fillRect(rx + 4, ry + rh - 6, rw - 8, 2);
+    bctx.fillRect(rx + 4, ry + 4, 2, rh - 8);
+    bctx.fillRect(rx + rw - 6, ry + 4, 2, rh - 8);
+    // Subtle diamond weave
+    bctx.fillStyle = '#233c57';
+    for (let y = ry + 10; y < ry + rh - 10; y += 8) {
+      for (let x = rx + 10; x < rx + rw - 10; x += 8) {
+        bctx.fillRect(x, y, 2, 2);
+      }
+    }
+    // Rug tassels left & right
+    bctx.fillStyle = '#d9b98b';
+    for (let y = ry + 3; y < ry + rh - 3; y += 4) {
+      bctx.fillRect(rx - 2, y, 2, 2);
+      bctx.fillRect(rx + rw, y, 2, 2);
+    }
+
+    // 4) Small mat under coffee counter
+    bctx.fillStyle = '#3e2d3f';
+    bctx.fillRect(160, 224, 80, 26);
+    bctx.fillStyle = '#533d54';
+    bctx.fillRect(162, 226, 76, 22);
+
+    // 5) Whiteboard on top-left-center wall (x = 76..132, y = 11..42)
+    bctx.fillStyle = '#1b2233';
+    bctx.fillRect(75, 10, 58, 33);
+    bctx.fillStyle = '#94a3b8';
+    bctx.fillRect(76, 11, 56, 31);
+    bctx.fillStyle = '#f1f5f9';
+    bctx.fillRect(78, 13, 52, 26);
+    // Mini flowchart drawn on whiteboard
+    bctx.fillStyle = '#06b6d4'; bctx.fillRect(82, 17, 9, 6);
+    bctx.fillStyle = '#94a3b8'; bctx.fillRect(91, 19, 4, 1);
+    bctx.fillStyle = '#eab308'; bctx.fillRect(95, 17, 10, 6);
+    bctx.fillStyle = '#94a3b8'; bctx.fillRect(105, 19, 4, 1);
+    bctx.fillStyle = '#3b82f6'; bctx.fillRect(109, 15, 8, 4);
+    bctx.fillStyle = '#a855f7'; bctx.fillRect(109, 20, 8, 4);
+    bctx.fillStyle = '#22c55e'; bctx.fillRect(109, 25, 8, 4);
+    // Sticky notes bottom-left of whiteboard
+    bctx.fillStyle = '#fde047'; bctx.fillRect(82, 28, 6, 6);
+    bctx.fillStyle = '#fb923c'; bctx.fillRect(90, 29, 6, 5);
+    bctx.fillStyle = '#67e8f9'; bctx.fillRect(98, 28, 6, 6);
+    // Marker tray & markers
+    bctx.fillStyle = '#475569'; bctx.fillRect(78, 40, 52, 2);
+    bctx.fillStyle = '#ef4444'; bctx.fillRect(84, 39, 5, 1);
+    bctx.fillStyle = '#3b82f6'; bctx.fillRect(92, 39, 5, 1);
+    bctx.fillStyle = '#1e293b'; bctx.fillRect(100, 39, 5, 1);
+
+    // 6) Tiny retro wall clock (x = 368, y = 18)
+    bctx.fillStyle = '#111827'; bctx.fillRect(367, 15, 14, 14);
+    bctx.fillStyle = '#e2e8f0'; bctx.fillRect(369, 17, 10, 10);
+    bctx.fillStyle = '#0f172a';
+    bctx.fillRect(373, 19, 1, 4);
+    bctx.fillRect(373, 22, 4, 1);
+    bctx.fillStyle = '#ef4444'; bctx.fillRect(373, 22, 1, 1);
+  }
+  buildStaticBackground();
+
+  // Animated windows (night city skyline + twinkling stars)
+  function drawRetroWindow(ctx, x, y, w, h, tick) {
+    // Frame
+    ctx.fillStyle = '#141926';
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = '#5c3b22';
+    ctx.fillRect(x, y, w, h);
+    // Sky gradient bands
+    const ix = x + 2, iy = y + 2, iw = w - 4, ih = h - 4;
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(ix, iy, iw, ih);
+    ctx.fillStyle = '#172554'; ctx.fillRect(ix, iy + 8, iw, ih - 8);
+    ctx.fillStyle = '#1e1b4b'; ctx.fillRect(ix, iy + 16, iw, ih - 16);
+
+    // Twinkling stars
+    const stars = [[6,4],[16,6],[28,3],[38,7],[22,10],[42,4]];
+    stars.forEach(([sx, sy], idx) => {
+      if (sx < iw - 2) {
+        const bright = Math.floor(tick * 2 + idx) % 4 !== 0;
+        ctx.fillStyle = bright ? '#fef08a' : '#64748b';
+        ctx.fillRect(ix + sx, iy + sy, 1, 1);
+      }
+    });
+
+    // Pixel moon in left window
+    if (x < 100) {
+      ctx.fillStyle = '#fef3c7';
+      ctx.fillRect(ix + 36, iy + 4, 5, 5);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(ix + 39, iy + 4, 2, 3);
+    }
+
+    // Distant skyline silhouettes
+    const bldgs = [
+      [0, 14, 9], [10, 18, 8], [19, 12, 10], [30, 16, 9], [40, 11, 8]
+    ];
+    bldgs.forEach(([bx, bh, bw], idx) => {
+      if (bx >= iw) return;
+      const drawW = Math.min(bw, iw - bx);
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(ix + bx, iy + ih - bh, drawW, bh);
+      // Lit building windows
+      for (let wy = iy + ih - bh + 2; wy < iy + ih - 2; wy += 3) {
+        for (let wx = ix + bx + 2; wx < ix + bx + drawW - 2; wx += 3) {
+          const on = ((wx * 7 + wy * 13 + idx) % 5) !== 0;
+          if (on) {
+            ctx.fillStyle = ((wx + wy) % 3 === 0) ? '#38bdf8' : '#fde047';
+            ctx.fillRect(wx, wy, 1, 1);
+          }
+        }
+      }
+    });
+
+    // Window mullions & sill
+    ctx.fillStyle = '#472d19';
+    ctx.fillRect(x + Math.floor(w / 2), y, 2, h);
+    ctx.fillRect(x, y + Math.floor(h / 2), w, 2);
+    ctx.fillStyle = '#8b5e34';
+    ctx.fillRect(x - 1, y + h, w + 2, 2);
+  }
+
+  // Animated Server Rack (x = 328..356, y = 12..58)
+  function drawServerRack(ctx, tick, hasReject, activeCount) {
+    const x = 328, y = 12, w = 28, h = 46;
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x + 1, y + 1, w - 2, 2);
+
+    // 4 server rack units
+    for (let u = 0; u < 4; u++) {
+      const uy = y + 5 + u * 10;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 3, uy, w - 6, 8);
+      // Vent slits
+      ctx.fillStyle = '#1e293b';
+      for (let vx = x + 5; vx < x + 16; vx += 2) {
+        ctx.fillRect(vx, uy + 2, 1, 4);
+      }
+      // Blinking status LEDs
+      const speed = hasReject ? 9 : (activeCount > 0 ? 5 : 2);
+      const blinkA = Math.floor(tick * speed + u * 1.7) % 2 === 0;
+      const blinkB = Math.floor(tick * (speed * 0.7) + u * 2.3) % 3 !== 0;
+      ctx.fillStyle = hasReject ? (blinkA ? '#ef4444' : '#7f1d1d') : (blinkA ? '#22c55e' : '#14532d');
+      ctx.fillRect(x + 18, uy + 2, 2, 2);
+      ctx.fillStyle = blinkB ? '#22d3ee' : '#164e63';
+      ctx.fillRect(x + 21, uy + 2, 2, 2);
+      ctx.fillStyle = hasReject ? '#fb923c' : '#facc15';
+      if (Math.floor(tick * 4 + u) % 4 === 0) {
+        ctx.fillRect(x + 18, uy + 5, 5, 1);
+      }
+    }
+  }
+
+  // Wall Pixel Status LED Board (벽면 픽셀 상태 전광판: x = 144..256, y = 9..39)
+  function drawWallStatusBoard(ctx, tick) {
+    const x = 144, y = 9, w = 112, h = 30;
+    // Outer metal frame
+    ctx.fillStyle = '#0a0e17';
+    ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#070b12';
+    ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+
+    // Subtle LED dot matrix background
+    ctx.fillStyle = '#111a2b';
+    for (let dy = y + 4; dy < y + h - 4; dy += 2) {
+      for (let dx = x + 4; dx < x + w - 4; dx += 2) {
+        ctx.fillRect(dx, dy, 1, 1);
+      }
+    }
+
+    // Determine board accent color
+    const hasReject = state.exec.cto.status === 'rejected' || state.exec.cso.status === 'rejected' || state.exec.coo.status === 'rejected';
+    const allApproved = state.exec.cto.status === 'approved' && state.exec.cso.status === 'approved' && state.exec.coo.status === 'approved';
+    const accent = hasReject ? '#ef4444' : (allApproved ? '#22c55e' : '#22d3ee');
+
+    // Top tiny LED bar pulse
+    ctx.fillStyle = accent;
+    const barW = Math.round(((w - 12) * Math.max(0.12, state.pipelineProgress)));
+    ctx.fillRect(x + 6, y + h - 7, w - 12, 3);
+    ctx.fillStyle = '#162033';
+    ctx.fillRect(x + 6 + barW, y + h - 7, (w - 12) - barW, 3);
+
+    // 3 mini executive traffic light dots on right side of board
+    const execOrder = ['cto', 'cso', 'coo'];
+    execOrder.forEach((id, idx) => {
+      const st = state.exec[id].status;
+      let col = '#334155';
+      if (st === 'review') col = Math.floor(tick * 4) % 2 === 0 ? '#f59e0b' : '#78350f';
+      if (st === 'approved') col = '#22c55e';
+      if (st === 'rejected') col = Math.floor(tick * 6) % 2 === 0 ? '#ef4444' : '#7f1d1d';
+      ctx.fillStyle = col;
+      ctx.fillRect(x + w - 26 + idx * 7, y + 5, 4, 4);
+    });
+
+    // Animated equalizer bars on left of board
+    for (let i = 0; i < 4; i++) {
+      const eqH = 2 + Math.floor((Math.sin(tick * 5 + i * 1.4) + 1) * 2.5);
+      ctx.fillStyle = accent;
+      ctx.fillRect(x + 6 + i * 3, y + 12 - eqH, 2, eqH);
+    }
+
+    // Crisp LED border highlight when rejected
+    if (hasReject && Math.floor(tick * 6) % 2 === 0) {
+      ctx.fillStyle = '#ef4444';
+      ctx.fillRect(x + 1, y + 1, w - 2, 1);
+      ctx.fillRect(x + 1, y + h - 2, w - 2, 1);
+    }
+  }
+
+  // Draw a 16-bit potted plant
+  function drawPlant(ctx, p, tick) {
+    const x = p.x, y = p.y;
+    const sway = Math.floor(Math.sin(tick * 1.8 + x * 0.1) * 0.8);
+    // Floor shadow
+    ctx.fillStyle = 'rgba(20, 10, 4, 0.25)';
+    ctx.fillRect(x - 5, y - 1, 10, 3);
+    // Terracotta pot
+    ctx.fillStyle = '#5c2414';
+    ctx.fillRect(x - 4, y - 6, 8, 6);
+    ctx.fillStyle = '#b45309';
+    ctx.fillRect(x - 3, y - 6, 6, 5);
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(x - 4, y - 7, 8, 2);
+    // Foliage
+    const h = p.size === 'lg' ? 12 : (p.size === 'md' ? 9 : 6);
+    ctx.fillStyle = '#14532d';
+    ctx.fillRect(x - 5 + sway, y - 7 - h + 3, 10, h - 2);
+    ctx.fillStyle = '#16a34a';
+    ctx.fillRect(x - 4 + sway, y - 7 - h + 1, 8, h - 3);
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(x - 2 + sway, y - 7 - h, 4, 3);
+    ctx.fillRect(x + 2 + sway, y - 7 - h + 4, 2, 2);
+  }
+
+  // Draw Coffee Machine & Lounge Counter (x = 166..234, y = 224..246)
+  function drawCoffeeCounter(ctx, tick) {
+    const x = 166, y = 224, w = 68, h = 20;
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 8, 3, 0.3)';
+    ctx.fillRect(x - 1, y + h - 1, w + 2, 4);
+    // Wood counter body
+    ctx.fillStyle = '#2d1c10';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#7c4f2b';
+    ctx.fillRect(x + 1, y + 1, w - 2, 8); // Countertop
+    ctx.fillStyle = '#925e34';
+    ctx.fillRect(x + 2, y + 2, w - 4, 4);
+    ctx.fillStyle = '#59371e';
+    ctx.fillRect(x + 1, y + 9, w - 2, h - 10); // Front panels
+    ctx.fillStyle = '#3f2614';
+    ctx.fillRect(x + 22, y + 10, 1, h - 12);
+    ctx.fillRect(x + 45, y + 10, 1, h - 12);
+
+    // Pixel Espresso Machine (left side of counter)
+    const mx = x + 6, my = y - 8;
+    ctx.fillStyle = '#111827'; ctx.fillRect(mx, my, 16, 14);
+    ctx.fillStyle = '#475569'; ctx.fillRect(mx + 1, my + 1, 14, 5);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(mx + 2, my + 2, 12, 2);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(mx + 12, my + 3, 2, 1); // power LED
+    ctx.fillStyle = '#1e293b'; ctx.fillRect(mx + 2, my + 6, 12, 6);
+    // Coffee mug under spout
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(mx + 6, my + 9, 4, 4);
+    ctx.fillStyle = '#78350f'; ctx.fillRect(mx + 7, my + 9, 2, 1);
+    // Rising 3-frame pixel steam
+    const stPhase = Math.floor(tick * 4) % 4;
+    ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
+    ctx.fillRect(mx + 7 + (stPhase % 2), my - 2 - stPhase, 1, 2);
+    ctx.fillRect(mx + 10 - (stPhase % 2), my - 4 - ((stPhase + 2) % 4), 1, 2);
+
+    // Extra colorful mugs & donut box on counter
+    ctx.fillStyle = '#22d3ee'; ctx.fillRect(x + 28, y + 2, 4, 4);
+    ctx.fillStyle = '#facc15'; ctx.fillRect(x + 34, y + 2, 4, 4);
+    // Snack tray
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x + 44, y + 2, 14, 5);
+    ctx.fillStyle = '#f472b6'; ctx.fillRect(x + 46, y + 3, 3, 3);
+    ctx.fillStyle = '#d97706'; ctx.fillRect(x + 51, y + 3, 3, 3);
+  }
+
+  // Draw Central Pixel Meeting Table (x = 162..238, y = 126..166)
+  function drawMeetingTable(ctx, tick) {
+    const x = 162, y = 128, w = 76, h = 38;
+    // Pixel chairs tucked around table
+    const chairs = [
+      [152, 134], [152, 154],
+      [240, 128], [240, 145], [240, 162]
+    ];
+    chairs.forEach(([cx, cy]) => {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(cx, cy, 8, 8);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(cx + 1, cy + 1, 6, 5);
+    });
+
+    // Floor shadow
+    ctx.fillStyle = 'rgba(10, 14, 24, 0.35)';
+    ctx.fillRect(x - 1, y + h, w + 2, 4);
+
+    // Table legs
+    ctx.fillStyle = '#2c1b10';
+    ctx.fillRect(x + 6, y + h - 2, 4, 5);
+    ctx.fillRect(x + w - 10, y + h - 2, 4, 5);
+
+    // Beveled table surface
+    ctx.fillStyle = '#2b1b11';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#6d4528';
+    ctx.fillRect(x + 2, y + 1, w - 4, h - 6);
+    ctx.fillStyle = '#855532';
+    ctx.fillRect(x + 3, y + 2, w - 6, h - 9);
+    // Front edge thickness
+    ctx.fillStyle = '#4d2f1a';
+    ctx.fillRect(x + 1, y + h - 5, w - 2, 4);
+
+    // Center glowing editorial status pad on table
+    const padGlow = Math.floor(tick * 3) % 2 === 0;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(x + 26, y + 10, 24, 14);
+    ctx.fillStyle = padGlow ? '#164e63' : '#1e3a5f';
+    ctx.fillRect(x + 28, y + 12, 20, 10);
+    ctx.fillStyle = '#22d3ee';
+    ctx.fillRect(x + 30, y + 14, 10, 2);
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(x + 30, y + 18, 14, 2);
+
+    // Notebooks & coffee cups on table
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 8, y + 8, 9, 7);
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 10, y + 10, 5, 1);
+    ctx.fillStyle = '#f8fafc'; ctx.fillRect(x + 58, y + 16, 9, 7);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 11, y + 22, 3, 3);
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(x + 60, y + 7, 3, 3);
+  }
+
+  // Draw a Pixel Desk + Animated Monitor + Role Prop
+  function drawDeskChairBack(ctx, desk) {
+    // Simple office chair behind character
+    const cx = desk.seatX - 6, cy = desk.seatY - 12;
+    ctx.fillStyle = '#111827';
+    ctx.fillRect(cx, cy, 12, 11);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(cx + 1, cy + 1, 10, 7);
+    ctx.fillStyle = desk.accent;
+    ctx.fillRect(cx + 3, cy + 2, 6, 1);
+  }
+
+  function drawDesk(ctx, desk, agent, tick) {
+    const { x, y, w, h } = desk;
+    // Shadow
+    ctx.fillStyle = 'rgba(20, 10, 4, 0.28)';
+    ctx.fillRect(x - 1, y + h, w + 2, 3);
+
+    // Desk outline & wood top
+    ctx.fillStyle = '#26180f';
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = '#8b5e34';
+    ctx.fillRect(x + 1, y + 1, w - 2, 11);
+    ctx.fillStyle = '#a47141';
+    ctx.fillRect(x + 2, y + 2, w - 4, 8);
+    // Front panel & drawer pedestal
+    ctx.fillStyle = '#5e3c20';
+    ctx.fillRect(x + 1, y + 12, w - 2, h - 13);
+    ctx.fillStyle = '#472c16';
+    ctx.fillRect(x + w - 15, y + 12, 13, h - 13);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + w - 10, y + 15, 3, 1); // drawer handle
+
+    // Keyboard in center of desk
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(x + 19, y + 4, 14, 5);
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(x + 20, y + 5, 12, 1);
+    ctx.fillRect(x + 20, y + 7, 10, 1);
+    // Mouse
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(x + 35, y + 6, 2, 3);
+
+    // Pixel Monitor placed on left-side corner so character face is 100% visible!
+    const monX = x + 3;
+    const monY = y - 6;
+    const isWorking = agent.state === 'working' || agent.state === 'review';
+    const isRejected = agent.state === 'rejected';
+    const isApproved = agent.state === 'approved';
+
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(monX, monY, 15, 11);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(monX + 5, monY + 11, 5, 2); // stand
+    // Screen interior
+    let screenBg = '#0b192c';
+    if (isRejected) screenBg = '#450a0a';
+    else if (isApproved) screenBg = '#052e16';
+    ctx.fillStyle = screenBg;
+    ctx.fillRect(monX + 1, monY + 1, 13, 9);
+
+    // Animated screen content
+    if (isRejected) {
+      ctx.fillStyle = Math.floor(tick * 6) % 2 === 0 ? '#ef4444' : '#fb923c';
+      ctx.fillRect(monX + 7, monY + 2, 2, 4);
+      ctx.fillRect(monX + 7, monY + 7, 2, 2);
+    } else if (isApproved) {
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(monX + 4, monY + 6, 2, 2);
+      ctx.fillRect(monX + 6, monY + 7, 2, 2);
+      ctx.fillRect(monX + 8, monY + 5, 2, 2);
+      ctx.fillRect(monX + 10, monY + 3, 2, 2);
+    } else {
+      const scroll = Math.floor(tick * (isWorking ? 6 : 1.5)) % 4;
+      ctx.fillStyle = desk.accent;
+      ctx.fillRect(monX + 2, monY + 2 + (scroll % 2), 8, 1);
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(monX + 2, monY + 4 + (scroll % 2), 10, 1);
+      ctx.fillStyle = isWorking ? '#f8fafc' : '#475569';
+      ctx.fillRect(monX + 2, monY + 6 + (scroll % 2), 6, 1);
+    }
+
+    // Role-specific desk prop on right corner
+    const px = x + 39, py = y - 1;
+    if (desk.prop === 'dual') {
+      // CTO second terminal screen
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(px - 2, py - 4, 12, 9);
+      ctx.fillStyle = '#052e16'; ctx.fillRect(px - 1, py - 3, 10, 7);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(px, py - 2, 6, 1);
+      ctx.fillRect(px, py, 8, 1);
+      ctx.fillRect(px, py + 2, 4, 1);
+    } else if (desk.prop === 'lamp') {
+      // Writer warm brass lamp & manuscript stack
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(px - 2, py + 2, 7, 5);
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(px - 1, py + 4, 5, 1);
+      ctx.fillStyle = '#ca8a04'; ctx.fillRect(px + 6, py - 3, 4, 7);
+      ctx.fillStyle = '#fef08a'; ctx.fillRect(px + 5, py - 4, 6, 3);
+    } else if (desk.prop === 'radar') {
+      // Collector signal notebook & mug
+      ctx.fillStyle = '#e0f2fe'; ctx.fillRect(px, py + 1, 7, 6);
+      ctx.fillStyle = '#06b6d4'; ctx.fillRect(px + 1, py + 2, 5, 2);
+      ctx.fillStyle = '#f97316'; ctx.fillRect(px + 8, py + 2, 3, 4);
+    } else if (desk.prop === 'chart') {
+      // CSO mini bar chart stand
+      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(px, py - 3, 10, 8);
+      ctx.fillStyle = '#c084fc'; ctx.fillRect(px + 2, py + 1, 2, 3);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(px + 5, py - 1, 2, 5);
+      ctx.fillStyle = '#22d3ee'; ctx.fillRect(px + 8, py, 1, 4);
+    } else if (desk.prop === 'board') {
+      // COO schedule clipboard & coffee
+      ctx.fillStyle = '#92400e'; ctx.fillRect(px, py, 8, 7);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(px + 1, py + 1, 6, 5);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(px + 2, py + 2, 4, 1);
+      ctx.fillRect(px + 2, py + 4, 3, 1);
+    }
+  }
+
+  // =========================================================================
+  // 4. AGENTS, FLYING PIXEL DOCUMENTS, PARTICLES & STATE
+  // =========================================================================
+  const AGENT_DEFS = [
+    { id: 'collector', name: '수집', role: '카톡·뉴스 리서처', color: '#22d3ee' },
+    { id: 'writer',    name: '초안', role: '작가·기획',       color: '#facc15' },
+    { id: 'cto',       name: 'CTO',  role: '기술·자동화 검수', color: '#3b82f6' },
+    { id: 'cso',       name: 'CSO',  role: '전략·독자 검수',   color: '#a855f7' },
+    { id: 'coo',       name: 'COO',  role: '일정·운영 검수',   color: '#22c55e' }
+  ];
+
+  const state = {
+    running: true,
+    speed: 1,
+    tick: 0,
+    scenarioTime: 0,
+    scenarioIndex: 0,
+    mode: 'auto', // 'auto' | 'reject-demo' | 'manual'
+    stageLabel: '01 · SIGNAL COLLECT',
+    docVersion: 'v1.2',
+    pipelineProgress: 0.14,
+    selectedAgent: null,
+    rawLogMode: false,
+    agents: {},
+    packets: [],
+    particles: [],
+    logs: [],
+    exec: {
+      cto: { status: 'idle', note: '초안 전달 대기 중' },
+      cso: { status: 'idle', note: '초안 전달 대기 중' },
+      coo: { status: 'idle', note: '초안 전달 대기 중' }
+    }
+  };
+
+  function initAgents() {
+    state.agents = {};
+    AGENT_DEFS.forEach((def) => {
+      const d = DESKS[def.id];
+      state.agents[def.id] = {
+        ...def,
+        x: d.seatX,
+        y: d.seatY,
+        targetX: d.seatX,
+        targetY: d.seatY,
+        atDesk: true,
+        facing: def.id === 'collector' || def.id === 'writer' ? 1 : -1,
+        state: 'idle', // idle | working | walking | review | approved | rejected
+        bubble: '',
+        bubbleTimer: 0,
+        animPhase: Math.random() * 10
+      };
+    });
+  }
+
+  function resolveAgentId(input) {
+    if (!input) return null;
+    const s = String(input).trim().toLowerCase();
+    if (state.agents[s]) return s;
+    const aliases = {
+      '수집': 'collector', '리서처': 'collector', 'researcher': 'collector',
+      '초안': 'writer', '작가': 'writer', '기획': 'writer', 'draft': 'writer',
+      '기술': 'cto', '전략': 'cso', '운영': 'coo'
+    };
+    return aliases[s] || null;
+  }
+
+  function resolveTargetCoords(agentId, target) {
+    if (!target || target === 'desk') {
+      const d = DESKS[agentId];
+      return { x: d.seatX, y: d.seatY, atDesk: true };
+    }
+    if (target === 'meeting') {
+      const m = MEETING_SEATS[agentId] || LANDMARKS.meeting;
+      return { x: m.x, y: m.y, atDesk: false };
+    }
+    if (LANDMARKS[target]) {
+      return { x: LANDMARKS[target].x, y: LANDMARKS[target].y, atDesk: false };
+    }
+    const targetAgent = resolveAgentId(target);
+    if (targetAgent && DESKS[targetAgent]) {
+      const td = DESKS[targetAgent];
+      const offsetX = td.seatX < 200 ? 34 : -34;
+      return { x: td.seatX + offsetX, y: td.seatY + 10, atDesk: false };
+    }
+    if (typeof target === 'object' && typeof target.x === 'number' && typeof target.y === 'number') {
+      return {
+        x: Math.max(24, Math.min(LOGICAL_W - 24, target.x)),
+        y: Math.max(66, Math.min(LOGICAL_H - 18, target.y)),
+        atDesk: false
+      };
+    }
+    const d = DESKS[agentId];
+    return { x: d.seatX, y: d.seatY, atDesk: true };
+  }
+
+  function spawnPacket(fromId, toId, label, kind = 'draft') {
+    const fromA = state.agents[fromId];
+    const toA = state.agents[toId];
+    if (!fromA || !toA) return;
+    state.packets.push({
+      fromX: fromA.x,
+      fromY: fromA.y - 10,
+      toX: toA.x,
+      toY: toA.y - 10,
+      t: 0,
+      duration: kind === 'reject' ? 1.35 : 1.15,
+      label: label || 'doc.md',
+      kind // 'brief' | 'draft' | 'reject' | 'approve'
+    });
+  }
+
+  function spawnSparkles(x, y, color, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+      const spd = 14 + Math.random() * 24;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 12,
+        life: 0.7 + Math.random() * 0.45,
+        maxLife: 1.1,
+        color
+      });
+    }
+  }
+
+  // =========================================================================
+  // 5. EXECUTIVE TRAFFIC LIGHT UI & JSONL TERMINAL LOG
+  // =========================================================================
+  const STATUS_LABELS = {
+    idle: '대기',
+    review: '검수중',
+    approved: '승인',
+    rejected: '반려'
+  };
+
+  function updateExecUI() {
+    let approvedCount = 0;
+    let reviewCount = 0;
+    let rejectCount = 0;
+
+    ['cto', 'cso', 'coo'].forEach((id) => {
+      const info = state.exec[id];
+      const st = info.status;
+      if (st === 'approved') approvedCount++;
+      if (st === 'review') reviewCount++;
+      if (st === 'rejected') rejectCount++;
+
+      const card = document.getElementById('card-' + id);
+      const note = document.getElementById('note-' + id);
+      const pill = document.getElementById('pill-' + id);
+      const rLamp = document.getElementById('lamp-' + id + '-red');
+      const aLamp = document.getElementById('lamp-' + id + '-amber');
+      const gLamp = document.getElementById('lamp-' + id + '-green');
+
+      if (card) card.dataset.status = st;
+      if (note) note.textContent = info.note;
+      if (pill) {
+        pill.textContent = STATUS_LABELS[st] || '대기';
+        pill.className = 'status-pill ' + (st === 'idle' ? '' : st);
+      }
+      if (rLamp) rLamp.className = 'lamp red' + (st === 'rejected' ? ' on' : '');
+      if (aLamp) aLamp.className = 'lamp amber' + (st === 'review' ? ' on' : '');
+      if (gLamp) gLamp.className = 'lamp green' + (st === 'approved' ? ' on' : '');
+    });
+
+    const badge = document.getElementById('execSummaryBadge');
+    const runLed = document.getElementById('runLed');
+    if (rejectCount > 0) {
+      badge.textContent = '반려 발생 · 재검수 필요';
+      badge.className = 'summary-badge reject';
+      runLed.className = 'led-dot alert';
+    } else if (approvedCount === 3) {
+      badge.textContent = '3/3 ALL APPROVED';
+      badge.className = 'summary-badge ok';
+      runLed.className = state.running ? 'led-dot' : 'led-dot paused';
+    } else if (reviewCount > 0 || approvedCount > 0) {
+      badge.textContent = `${approvedCount}/3 승인 · 검수중`;
+      badge.className = 'summary-badge busy';
+      runLed.className = state.running ? 'led-dot' : 'led-dot paused';
+    } else {
+      badge.textContent = '0/3 대기';
+      badge.className = 'summary-badge';
+      runLed.className = state.running ? 'led-dot' : 'led-dot paused';
+    }
+  }
+
+  function formatTimeNow() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function appendLog(entry) {
+    state.logs.push(entry);
+    if (state.logs.length > 80) state.logs.shift();
+    renderLogItem(entry);
+  }
+
+  function renderLogItem(entry) {
+    const box = document.getElementById('terminalLog');
+    const row = document.createElement('div');
+    row.className = 'log-row state-' + (entry.state || 'idle');
+
+    if (state.rawLogMode) {
+      const raw = document.createElement('div');
+      raw.className = 'log-raw';
+      raw.textContent = JSON.stringify(entry.raw);
+      row.appendChild(raw);
+    } else {
+      const t = document.createElement('span');
+      t.className = 'log-time';
+      t.textContent = entry.time;
+
+      const role = document.createElement('span');
+      role.className = 'log-role ' + (entry.agent || 'sys');
+      role.textContent = entry.roleLabel;
+
+      const st = document.createElement('span');
+      st.className = 'log-state ' + (entry.state || 'idle');
+      st.textContent = entry.state || 'info';
+
+      const msg = document.createElement('span');
+      msg.className = 'log-msg';
+      msg.textContent = entry.message;
+
+      row.appendChild(t);
+      row.appendChild(role);
+      row.appendChild(st);
+      row.appendChild(msg);
+    }
+
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function rerenderAllLogs() {
+    const box = document.getElementById('terminalLog');
+    box.innerHTML = '';
+    state.logs.forEach(renderLogItem);
+  }
+
+  function updateHud() {
+    document.getElementById('hudStage').textContent = state.stageLabel;
+    document.getElementById('hudDocVer').textContent = state.docVersion;
+    const runText = document.getElementById('hudRunText');
+    if (!state.running) {
+      runText.textContent = 'PAUSED';
+    } else if (state.mode === 'reject-demo') {
+      runText.textContent = 'DEMO · REJECT → RE-REVIEW';
+    } else {
+      runText.textContent = `LIVE · AUTO (${state.speed}x)`;
+    }
+  }
+
+  // =========================================================================
+  // 6. PUBLIC PRODUCTION API: window.AgentOffice.emit(event)
+  // =========================================================================
+  function emitEvent(event) {
+    if (!event || typeof event !== 'object') return false;
+
+    const agentId = resolveAgentId(event.agent);
+    const ts = formatTimeNow();
+
+    // Update optional stage/version metadata
+    if (event.stage) state.stageLabel = event.stage;
+    if (event.docVersion) state.docVersion = event.docVersion;
+    if (typeof event.progress === 'number') state.pipelineProgress = event.progress;
+
+    let roleLabel = 'SYS';
+    if (agentId && state.agents[agentId]) {
+      const a = state.agents[agentId];
+      roleLabel = a.name;
+
+      // Update state
+      if (event.state) {
+        a.state = event.state;
+        if (event.state === 'approved') {
+          spawnSparkles(a.x, a.y - 16, '#4ade80', 10);
+        } else if (event.state === 'rejected') {
+          spawnSparkles(a.x, a.y - 16, '#fb923c', 10);
+        } else if (event.state === 'working') {
+          spawnSparkles(a.x, a.y - 12, a.color, 4);
+        }
+      }
+
+      // Speech bubble
+      if (event.bubble !== undefined) {
+        a.bubble = String(event.bubble || '');
+        a.bubbleTimer = a.bubble ? 5.2 : 0;
+      }
+
+      // Movement target
+      if (event.target !== undefined) {
+        const coords = resolveTargetCoords(agentId, event.target);
+        a.targetX = coords.x;
+        a.targetY = coords.y;
+        a.atDesk = coords.atDesk;
+        if (Math.hypot(a.targetX - a.x, a.targetY - a.y) > 2) {
+          if (a.targetX < a.x) a.facing = -1;
+          else if (a.targetX > a.x) a.facing = 1;
+        }
+      }
+
+      // Executive traffic light sync for CTO / CSO / COO
+      if (state.exec[agentId]) {
+        if (['idle', 'review', 'approved', 'rejected'].includes(event.state)) {
+          state.exec[agentId].status = event.state;
+        } else if (event.state === 'working') {
+          state.exec[agentId].status = 'review';
+        }
+        if (event.note || event.bubble) {
+          state.exec[agentId].note = event.note || event.bubble;
+        }
+        updateExecUI();
+      }
+    }
+
+    // Flying pixel document packet
+    if (event.packet) {
+      if (typeof event.packet === 'object') {
+        const fromId = resolveAgentId(event.packet.from) || agentId || 'writer';
+        const toId = resolveAgentId(event.packet.to) || resolveAgentId(event.target) || 'cto';
+        spawnPacket(fromId, toId, event.packet.label || 'doc.md', event.packet.kind || 'draft');
+      } else if (typeof event.packet === 'string' && agentId) {
+        const toId = resolveAgentId(event.target) || 'cto';
+        const kind = event.state === 'rejected' ? 'reject' : (event.state === 'approved' ? 'approve' : 'draft');
+        spawnPacket(agentId, toId, event.packet, kind);
+      }
+    }
+
+    // Append JSONL log entry
+    const logMessage = event.log || event.bubble || `${roleLabel} 상태 변경 → ${event.state || 'update'}`;
+    appendLog({
+      time: ts,
+      agent: agentId || 'sys',
+      roleLabel,
+      state: event.state || 'info',
+      message: logMessage,
+      raw: {
+        ts,
+        agent: agentId || 'sys',
+        state: event.state || 'info',
+        ...(event.bubble ? { bubble: event.bubble } : {}),
+        ...(event.target ? { target: event.target } : {}),
+        ...(event.packet ? { packet: event.packet } : {}),
+        log: logMessage
+      }
+    });
+
+    updateHud();
+    return true;
+  }
+
+  // =========================================================================
+  // 7. EDITORIAL WORKFLOW STORYBOARD & REJECT→RE-REVIEW DEMO SEQUENCE
+  // =========================================================================
+  const AUTO_TIMELINE = [
+    {
+      t: 0.2,
+      event: {
+        agent: 'collector', state: 'working', target: 'desk',
+        stage: '01 · SIGNAL COLLECT', docVersion: 'v1.0', progress: 0.16,
+        bubble: '커뮤니티·뉴스 시그널 24건 수집 중!',
+        log: '수집 에이전트: 최신 트렌드·독자 질문 24건 클러스터링 시작'
+      }
+    },
+    {
+      t: 3.4,
+      event: {
+        agent: 'collector', state: 'working', target: 'whiteboard',
+        bubble: '핵심 토픽 3개 보드에 정리 완료',
+        log: '화이트보드에 핵심 인사이트 3건 핀 고정'
+      }
+    },
+    {
+      t: 5.8,
+      event: {
+        agent: 'collector', state: 'idle', target: 'desk',
+        bubble: '리서치 브리프 전달합니다 →',
+        packet: { from: 'collector', to: 'writer', label: 'brief.md', kind: 'brief' },
+        log: '수집 → 초안: brief.md 전송 완료'
+      }
+    },
+    {
+      t: 7.2,
+      event: {
+        agent: 'writer', state: 'working', target: 'desk',
+        stage: '02 · DRAFTING v1.2', docVersion: 'v1.2', progress: 0.36,
+        bubble: '브리프 확인! 원고 v1.2 집필 시작',
+        log: '초안 에이전트: 구조 설계 및 본문 v1.2 작성 중'
+      }
+    },
+    {
+      t: 11.2,
+      event: {
+        agent: 'writer', state: 'working', target: 'meeting',
+        bubble: '중간 싱크! 예시 코드·흐름 점검하자',
+        log: '중앙 회의 테이블에서 초안 중간 싱크 진행'
+      }
+    },
+    {
+      t: 11.4,
+      event: {
+        agent: 'collector', state: 'working', target: 'meeting',
+        bubble: '근거 데이터 3건 바로 붙여줄게!',
+        log: '수집 에이전트 회의 테이블 합류 (팩트 크로스체크)'
+      }
+    },
+    {
+      t: 14.5,
+      event: {
+        agent: 'collector', state: 'idle', target: 'desk',
+        log: '수집 에이전트 자리 복귀'
+      }
+    },
+    {
+      t: 14.7,
+      event: {
+        agent: 'writer', state: 'idle', target: 'desk',
+        stage: '03 · EXEC REVIEW', docVersion: 'v1.2', progress: 0.56,
+        bubble: 'v1.2 완성! CTO·CSO·COO 검수 요청!',
+        packet: { from: 'writer', to: 'cto', label: 'v1.2.md', kind: 'draft' },
+        log: '초안 → 임원진 3인: v1.2 병렬 검수 요청 발송'
+      }
+    },
+    {
+      t: 15.0,
+      event: {
+        agent: 'writer',
+        packet: { from: 'writer', to: 'cso', label: 'v1.2.md', kind: 'draft' },
+        log: 'CSO 검수 큐 적재 (v1.2.md)'
+      }
+    },
+    {
+      t: 15.3,
+      event: {
+        agent: 'writer',
+        packet: { from: 'writer', to: 'coo', label: 'v1.2.md', kind: 'draft' },
+        log: 'COO 검수 큐 적재 (v1.2.md)'
+      }
+    },
+    {
+      t: 16.4,
+      event: {
+        agent: 'cto', state: 'review', target: 'desk',
+        bubble: '자동화 코드·API 예시 실행 검증 중...',
+        note: '코드 블록·API 실행 검증 중',
+        log: 'CTO 검수 시작: 코드 블록 및 아키텍처 정합성 검사'
+      }
+    },
+    {
+      t: 16.8,
+      event: {
+        agent: 'cso', state: 'review', target: 'desk',
+        bubble: '독자 관점 훅·핵심 메시지 점검 중',
+        note: '독자 관점·스토리라인 점검 중',
+        log: 'CSO 검수 시작: 독자 공감 포인트 및 전략 정합성 확인'
+      }
+    },
+    {
+      t: 17.2,
+      event: {
+        agent: 'coo', state: 'review', target: 'desk',
+        bubble: '발행 캘린더·채널 포맷 체크 중',
+        note: '발행 일정·운영 체크리스트 점검',
+        log: 'COO 검수 시작: 배포 일정 및 멀티채널 규격 확인'
+      }
+    },
+    {
+      t: 19.6,
+      event: {
+        agent: 'cso', state: 'approved', target: 'desk',
+        bubble: '도입부 훅 명확함! 전략 관점 승인 ✓',
+        note: '독자 관점·핵심 메시지 통과 (승인)',
+        log: 'CSO 검수 승인 완료 (1/3)'
+      }
+    },
+    {
+      t: 21.0,
+      event: {
+        agent: 'coo', state: 'approved', target: 'desk',
+        bubble: '오늘 14:00 발행 슬롯 확정! 승인 ✓',
+        note: '14:00 발행 일정·규격 통과 (승인)',
+        log: 'COO 검수 승인 완료 (2/3)'
+      }
+    },
+    // --- REJECTION → REVISION → RE-REVIEW BEAT ---
+    {
+      t: 22.8,
+      event: {
+        agent: 'cto', state: 'rejected', target: 'desk',
+        stage: '04 · REJECTED (FIX v1.3)', docVersion: 'v1.2 (!)', progress: 0.64,
+        bubble: '잠깐! 예제 코드 에러 발견 → 반려합니다!',
+        note: '자동화 예제 오류 → v1.3 수정 반려',
+        packet: { from: 'cto', to: 'writer', label: '반려 · v1.2', kind: 'reject' },
+        log: '⚡ CTO 반려! 오렌지 수정 요청 문서가 초안 책상으로 역주행'
+      }
+    },
+    {
+      t: 24.5,
+      event: {
+        agent: 'writer', state: 'rejected', target: 'desk',
+        bubble: '헉! 반려 접수! v1.3 바로 고칩니다!',
+        log: '초안 에이전트: CTO 반려 피드백 수신 (에러 스니펫 확인)'
+      }
+    },
+    {
+      t: 25.8,
+      event: {
+        agent: 'writer', state: 'working', target: 'desk',
+        docVersion: 'v1.3', progress: 0.76,
+        bubble: 'v1.3 수정 중... 예외 처리·테스트 보강!',
+        log: '초안 에이전트: 예제 코드 수정 및 v1.3 패치 작성 중'
+      }
+    },
+    {
+      t: 29.0,
+      event: {
+        agent: 'writer', state: 'idle', target: 'desk',
+        stage: '05 · CTO RE-REVIEW', docVersion: 'v1.3', progress: 0.84,
+        bubble: 'v1.3 패치 완료! CTO 재검수 부탁드려요!',
+        packet: { from: 'writer', to: 'cto', label: 'v1.3.md', kind: 'draft' },
+        log: '초안 → CTO: 수정본 v1.3.md 재검수 송신'
+      }
+    },
+    {
+      t: 30.6,
+      event: {
+        agent: 'cto', state: 'review', target: 'desk',
+        bubble: 'v1.3 재검수 중... 테스트 케이스 확인',
+        note: 'v1.3 수정본 재검수 실행 중',
+        log: 'CTO: v1.3 패치 재검수 및 스모크 검증 수행'
+      }
+    },
+    {
+      t: 33.2,
+      event: {
+        agent: 'cto', state: 'approved', target: 'desk',
+        stage: '06 · ALL APPROVED!', docVersion: 'v1.3 ✓', progress: 1.0,
+        bubble: '완벽합니다! 기술 검수 최종 승인 ✓',
+        note: 'v1.3 코드·자동화 검증 통과 (승인)',
+        packet: { from: 'cto', to: 'coo', label: 'APPROVE ✓', kind: 'approve' },
+        log: '✅ CTO 재검수 최종 승인! 임원 3인 전원 승인 완료 (3/3)'
+      }
+    },
+    {
+      t: 35.0,
+      event: {
+        agent: 'writer', state: 'approved', target: 'meeting',
+        bubble: 'v1.3 발행 확정! 팀 모두 수고했어요!',
+        log: '🎉 에디토리얼 파이프라인 v1.3 배포 완료 — 중앙 테이블 축하 스탠드업'
+      }
+    },
+    {
+      t: 35.2,
+      event: {
+        agent: 'cto', state: 'approved', target: 'meeting',
+        bubble: '깔끔한 패치였어요!'
+      }
+    },
+    {
+      t: 35.4,
+      event: {
+        agent: 'cso', state: 'approved', target: 'meeting',
+        bubble: '독자 반응 기대됩니다!'
+      }
+    },
+    {
+      t: 35.6,
+      event: {
+        agent: 'coo', state: 'approved', target: 'meeting',
+        bubble: '14:00 예약 발행 완료!'
+      }
+    },
+    {
+      t: 35.8,
+      event: {
+        agent: 'collector', state: 'approved', target: 'meeting',
+        bubble: '다음 이슈도 모아둘게요!'
+      }
+    }
+  ];
+  const AUTO_LOOP_END = 41.0;
+
+  // Dedicated fast-forward Rejection → Re-review Demo Sequence
+  const REJECT_DEMO_TIMELINE = [
+    {
+      t: 0.1,
+      event: {
+        agent: 'cto', state: 'review', target: 'desk',
+        stage: '⚡ DEMO · CTO REVIEW', docVersion: 'v1.2', progress: 0.58,
+        bubble: 'v1.2 자동화 코드 검증 중... 어라?',
+        note: '코드 블록 실행 오류 탐지 중',
+        log: '⚡ [체험 모드] CTO가 초안 v1.2에서 기술 오류를 발견했습니다'
+      }
+    },
+    {
+      t: 1.8,
+      event: {
+        agent: 'cto', state: 'rejected', target: 'desk',
+        stage: '⚡ REJECTED → REVERSE', docVersion: 'v1.2 (!)', progress: 0.62,
+        bubble: '웹훅 예제 오류! 초안 v1.2 반려합니다!',
+        note: '웹훅 예제 오류 → v1.3 수정 요청 (반려)',
+        packet: { from: 'cto', to: 'writer', label: '반려 · v1.2', kind: 'reject' },
+        log: '🚨 CTO 반려 발동! 오렌지 문서(반려 · v1.2)가 작가 책상으로 역주행'
+      }
+    },
+    {
+      t: 3.4,
+      event: {
+        agent: 'writer', state: 'rejected', target: 'desk',
+        bubble: '반려 확인! 즉시 v1.3 수정 들어갑니다!',
+        log: '초안 에이전트: 반려 사유 수신 → 긴급 수정 모드 진입'
+      }
+    },
+    {
+      t: 4.7,
+      event: {
+        agent: 'writer', state: 'working', target: 'desk',
+        stage: '⚡ REVISING v1.3', docVersion: 'v1.3', progress: 0.76,
+        bubble: '웹훅 스키마·예외 처리 v1.3 반영 완료 중...',
+        log: '초안 에이전트: 코드 블록 패치 및 v1.3 수정본 생성 중'
+      }
+    },
+    {
+      t: 7.4,
+      event: {
+        agent: 'writer', state: 'idle', target: 'desk',
+        stage: '⚡ CTO RE-REVIEW', docVersion: 'v1.3', progress: 0.86,
+        bubble: 'v1.3 수정 끝! CTO 재검수 요청합니다 →',
+        packet: { from: 'writer', to: 'cto', label: 'v1.3.md', kind: 'draft' },
+        log: '초안 → CTO: 수정본 v1.3.md 재검수 전송'
+      }
+    },
+    {
+      t: 8.9,
+      event: {
+        agent: 'cto', state: 'review', target: 'desk',
+        bubble: 'v1.3 재검수 실행 중... 0 errors!',
+        note: 'v1.3 수정본 재검증 통과 확인 중',
+        log: 'CTO: v1.3 패치 재검수 중 — 스모크 테스트 통과'
+      }
+    },
+    {
+      t: 11.2,
+      event: {
+        agent: 'cto', state: 'approved', target: 'desk',
+        stage: '⚡ RE-REVIEW APPROVED!', docVersion: 'v1.3 ✓', progress: 1.0,
+        bubble: 'v1.3 완벽 통과! 최종 승인합니다 ✓',
+        note: 'v1.3 재검수 최종 통과 (승인)',
+        packet: { from: 'cto', to: 'coo', label: 'APPROVE ✓', kind: 'approve' },
+        log: '✅ 반려→수정→재검수 루프 완료! CTO 최종 승인 (3/3 ALL APPROVED)'
+      }
+    },
+    {
+      t: 12.6,
+      event: {
+        agent: 'writer', state: 'approved', target: 'desk',
+        bubble: '휴! v1.3 최종 승인 감사합니다!',
+        log: '초안 에이전트: v1.3 최종 승인 확인'
+      }
+    }
+  ];
+  const REJECT_DEMO_END = 17.5;
+
+  function resetScenario(keepLogs = false) {
+    initAgents();
+    state.packets = [];
+    state.particles = [];
+    state.scenarioTime = 0;
+    state.scenarioIndex = 0;
+    state.mode = 'auto';
+    state.stageLabel = '01 · SIGNAL COLLECT';
+    state.docVersion = 'v1.0';
+    state.pipelineProgress = 0.12;
+    state.exec = {
+      cto: { status: 'idle', note: '초안 전달 대기 중' },
+      cso: { status: 'idle', note: '초안 전달 대기 중' },
+      coo: { status: 'idle', note: '초안 전달 대기 중' }
+    };
+    if (!keepLogs) {
+      state.logs = [];
+      document.getElementById('terminalLog').innerHTML = '';
+      appendLog({
+        time: formatTimeNow(),
+        agent: 'sys',
+        roleLabel: 'SYS',
+        state: 'info',
+        message: '16-Bit Pixel Office 시뮬레이터 초기화 (AI 에디토리얼 에이전트 팀)',
+        raw: { ts: formatTimeNow(), agent: 'sys', state: 'init', log: 'Pixel Office initialized' }
+      });
+    }
+    updateExecUI();
+    updateHud();
+  }
+
+  function triggerRejectDemo() {
+    initAgents();
+    state.packets = [];
+    state.particles = [];
+    state.mode = 'reject-demo';
+    state.scenarioTime = 0;
+    state.scenarioIndex = 0;
+    state.running = true;
+    syncPlayPauseBtn();
+
+    // Pre-approve CSO & COO so CTO rejection stands out cleanly
+    state.agents.cso.state = 'approved';
+    state.agents.coo.state = 'approved';
+    state.exec = {
+      cto: { status: 'review', note: 'v1.2 기술 검수 진행 중' },
+      cso: { status: 'approved', note: '독자 관점·핵심 메시지 통과 (승인)' },
+      coo: { status: 'approved', note: '14:00 발행 일정 통과 (승인)' }
+    };
+    updateExecUI();
+    updateHud();
+    showToast('⚡ 반려→재검수 체험 시작!');
+  }
+
+  // =========================================================================
+  // 8. UPDATE LOOP
+  // =========================================================================
+  let lastFrameTs = performance.now();
+
+  function update(dt) {
+    const simDt = dt * state.speed;
+    state.tick += dt; // ambient lights/steam always gently animate
+
+    // Advance active scenario timeline when running
+    if (state.running && (state.mode === 'auto' || state.mode === 'reject-demo')) {
+      state.scenarioTime += simDt;
+      const list = state.mode === 'reject-demo' ? REJECT_DEMO_TIMELINE : AUTO_TIMELINE;
+      const endT = state.mode === 'reject-demo' ? REJECT_DEMO_END : AUTO_LOOP_END;
+
+      while (state.scenarioIndex < list.length && list[state.scenarioIndex].t <= state.scenarioTime) {
+        emitEvent(list[state.scenarioIndex].event);
+        state.scenarioIndex++;
+      }
+
+      if (state.scenarioTime >= endT) {
+        if (state.mode === 'reject-demo') {
+          // Return smoothly to full auto cycle after demo completes
+          resetScenario(true);
+        } else {
+          resetScenario(true);
+        }
+      }
+    }
+
+    // Update agents (walking interpolation & bubble timers)
+    const walkSpeed = 54 * state.speed;
+    Object.values(state.agents).forEach((a) => {
+      a.animPhase += dt * (state.running ? state.speed : 0.4);
+      const dx = a.targetX - a.x;
+      const dy = a.targetY - a.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > 1.2) {
+        const step = Math.min(dist, walkSpeed * dt);
+        a.x += (dx / dist) * step;
+        a.y += (dy / dist) * step;
+        a.isMoving = true;
+        if (Math.abs(dx) > 0.5) a.facing = dx < 0 ? -1 : 1;
+      } else {
+        a.x = a.targetX;
+        a.y = a.targetY;
+        a.isMoving = false;
+      }
+
+      if (a.bubbleTimer > 0 && state.running) {
+        a.bubbleTimer -= simDt;
+        if (a.bubbleTimer <= 0) {
+          a.bubble = '';
+          a.bubbleTimer = 0;
+        }
+      }
+    });
+
+    // Update flying pixel packets
+    for (let i = state.packets.length - 1; i >= 0; i--) {
+      const p = state.packets[i];
+      p.t += simDt / p.duration;
+      // Trail pixels
+      if (Math.random() < 0.55) {
+        const pos = getPacketPos(p);
+        const col = p.kind === 'reject' ? '#fb923c' : (p.kind === 'approve' ? '#4ade80' : (p.kind === 'brief' ? '#22d3ee' : '#facc15'));
+        state.particles.push({
+          x: pos.x + (Math.random() - 0.5) * 3,
+          y: pos.y + (Math.random() - 0.5) * 3,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          life: 0.35,
+          maxLife: 0.35,
+          color: col
+        });
+      }
+      if (p.t >= 1) {
+        const col = p.kind === 'reject' ? '#ef4444' : (p.kind === 'approve' ? '#22c55e' : '#fef08a');
+        spawnSparkles(p.toX, p.toY, col, 6);
+        state.packets.splice(i, 1);
+      }
+    }
+
+    // Update pixel particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 32 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+  }
+
+  function getPacketPos(p) {
+    const u = Math.min(1, Math.max(0, p.t));
+    const x = p.fromX + (p.toX - p.fromX) * u;
+    const arcH = p.kind === 'reject' ? 38 : 28;
+    const y = p.fromY + (p.toY - p.fromY) * u - Math.sin(u * Math.PI) * arcH;
+    return { x, y };
+  }
+
+  // =========================================================================
+  // 9. RENDER PASS 1 (PIXEL BUFFER 400x260) + PASS 2 (CRISP BUBBLES 1200x780)
+  // =========================================================================
+  function drawPixelDocumentIcon(ctx, x, y, kind, tick) {
+    const px = Math.round(x - 5);
+    const py = Math.round(y - 6 + Math.sin(tick * 12) * 1);
+
+    let border = '#0f172a';
+    let fill = '#fef9c3';
+    let fold = '#eab308';
+    let lineCol = '#64748b';
+
+    if (kind === 'brief') {
+      fill = '#e0f2fe'; fold = '#06b6d4'; lineCol = '#0369a1';
+    } else if (kind === 'reject') {
+      border = '#7c2d12'; fill = '#ffedd5'; fold = '#ea580c'; lineCol = '#dc2626';
+    } else if (kind === 'approve') {
+      border = '#14532d'; fill = '#dcfce7'; fold = '#22c55e'; lineCol = '#15803d';
+    }
+
+    // Drop shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(px + 1, py + 11, 9, 2);
+
+    // Paper body
+    ctx.fillStyle = border;
+    ctx.fillRect(px - 1, py - 1, 11, 13);
+    ctx.fillStyle = fill;
+    ctx.fillRect(px, py, 9, 11);
+    // Dog-ear corner
+    ctx.fillStyle = fold;
+    ctx.fillRect(px + 6, py, 3, 3);
+    // Tiny text lines or symbol
+    if (kind === 'reject') {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(px + 4, py + 2, 2, 4);
+      ctx.fillRect(px + 4, py + 8, 2, 2);
+    } else if (kind === 'approve') {
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(px + 2, py + 6, 2, 2);
+      ctx.fillRect(px + 4, py + 7, 2, 2);
+      ctx.fillRect(px + 6, py + 4, 2, 3);
+    } else {
+      ctx.fillStyle = lineCol;
+      ctx.fillRect(px + 2, py + 3, 3, 1);
+      ctx.fillRect(px + 2, py + 5, 5, 1);
+      ctx.fillRect(px + 2, py + 7, 5, 1);
+      ctx.fillRect(px + 2, py + 9, 4, 1);
+    }
+  }
+
+  function drawFloatingStatusIcon(ctx, a, tick) {
+    const x = Math.round(a.x);
+    const y = Math.round(a.y - 26 + Math.sin(tick * 7) * 1.5);
+
+    if (a.state === 'rejected') {
+      // Flashing red/orange pixel exclamation badge
+      ctx.fillStyle = '#450a0a';
+      ctx.fillRect(x - 4, y - 6, 9, 9);
+      ctx.fillStyle = Math.floor(tick * 8) % 2 === 0 ? '#ef4444' : '#f97316';
+      ctx.fillRect(x - 3, y - 5, 7, 7);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x, y - 4, 1, 3);
+      ctx.fillRect(x, y, 1, 1);
+    } else if (a.state === 'approved') {
+      // Emerald checkmark badge
+      ctx.fillStyle = '#052e16';
+      ctx.fillRect(x - 4, y - 6, 9, 9);
+      ctx.fillStyle = '#22c55e';
+      ctx.fillRect(x - 3, y - 5, 7, 7);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(x - 2, y - 2, 1, 1);
+      ctx.fillRect(x - 1, y - 1, 1, 1);
+      ctx.fillRect(x, y - 2, 1, 1);
+      ctx.fillRect(x + 1, y - 3, 1, 1);
+      ctx.fillRect(x + 2, y - 4, 1, 1);
+    } else if (a.state === 'review') {
+      // Amber scanning dots
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(x - 5, y - 4, 11, 5);
+      const step = Math.floor(tick * 5) % 3;
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i === step ? '#facc15' : '#64748b';
+        ctx.fillRect(x - 3 + i * 3, y - 2, 1, 1);
+      }
+    } else if (a.state === 'working' && !a.isMoving) {
+      // Subtle pixel typing dots
+      const step = Math.floor(tick * 6) % 3;
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i === step ? a.color : 'rgba(255,255,255,0.25)';
+        ctx.fillRect(x - 3 + i * 3, y - 2, 1, 1);
+      }
+    }
+
+    // Selected focus arrow
+    if (state.selectedAgent === a.id) {
+      const ay = Math.round(a.y - 31 + Math.sin(tick * 8) * 2);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(x - 3, ay - 3, 7, 1);
+      ctx.fillRect(x - 2, ay - 2, 5, 1);
+      ctx.fillRect(x - 1, ay - 1, 3, 1);
+      ctx.fillRect(x, ay, 1, 1);
+    }
+  }
+
+  function renderPixelBuffer() {
+    const tick = state.tick;
+    pctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+    // 1. Static wood floor, walls, rug, whiteboard
+    pctx.drawImage(bgCache, 0, 0);
+
+    // 2. Animated wall elements
+    drawRetroWindow(pctx, 14, 10, 52, 32, tick);
+    drawRetroWindow(pctx, 266, 10, 52, 32, tick);
+    drawWallStatusBoard(pctx, tick);
+
+    const hasReject = Object.values(state.exec).some((e) => e.status === 'rejected');
+    const activeCount = Object.values(state.agents).filter((a) => a.state === 'working' || a.state === 'review').length;
+    drawServerRack(pctx, tick, hasReject, activeCount);
+
+    // 3. Y-sorted entities (desks, meeting table, coffee bar, plants, agents)
+    const drawables = [];
+
+    // Chairs behind desks always draw right behind the desk's agent
+    Object.values(DESKS).forEach((d) => {
+      drawables.push({
+        sortY: d.seatY - 2,
+        draw: () => drawDeskChairBack(pctx, d)
+      });
+      drawables.push({
+        sortY: d.y + 8,
+        draw: () => drawDesk(pctx, d, state.agents[d.id], tick)
+      });
+    });
+
+    drawables.push({
+      sortY: 148,
+      draw: () => drawMeetingTable(pctx, tick)
+    });
+
+    drawables.push({
+      sortY: 234,
+      draw: () => drawCoffeeCounter(pctx, tick)
+    });
+
+    PLANTS.forEach((p) => {
+      drawables.push({
+        sortY: p.y,
+        draw: () => drawPlant(pctx, p, tick)
+      });
+    });
+
+    Object.values(state.agents).forEach((a) => {
+      drawables.push({
+        sortY: a.y,
+        draw: () => {
+          // Ground shadow
+          pctx.fillStyle = 'rgba(15, 8, 3, 0.28)';
+          pctx.fillRect(Math.round(a.x - 5), Math.round(a.y - 1), 10, 3);
+
+          // Select animation pose
+          let pose = 'idle0';
+          let bobY = 0;
+          let shakeX = 0;
+          const blink = Math.floor(tick * 1.4 + a.animPhase) % 9 === 0 && !a.isMoving;
+
+          if (a.isMoving) {
+            const wf = Math.floor(a.animPhase * 9) % 4;
+            pose = wf === 0 ? 'walk0' : (wf === 2 ? 'walk2' : 'walk1');
+            bobY = wf % 2 === 0 ? -1 : 0;
+          } else if (a.state === 'working') {
+            pose = Math.floor(a.animPhase * 8) % 2 === 0 ? 'type0' : 'type1';
+          } else if (a.state === 'review') {
+            pose = Math.floor(a.animPhase * 3) % 2 === 0 ? 'review0' : 'review1';
+          } else if (a.state === 'approved') {
+            const jf = Math.abs(Math.sin(a.animPhase * 6.5));
+            pose = jf > 0.35 ? 'jump0' : 'idle0';
+            bobY = -Math.round(jf * 5);
+          } else if (a.state === 'rejected') {
+            pose = 'alert0';
+            shakeX = Math.floor(a.animPhase * 18) % 2 === 0 ? -1 : 1;
+          } else {
+            pose = Math.floor(a.animPhase * 2) % 2 === 0 ? 'idle0' : 'idle1';
+          }
+
+          const seatedClip = (a.atDesk && !a.isMoving) ? (DESKS[a.id].y + 2) : undefined;
+          drawPixelSprite(pctx, a.id, pose, a.x, a.y, {
+            flip: a.facing < 0,
+            bobY,
+            shakeX,
+            blink,
+            clipBottomY: seatedClip
+          });
+        }
+      });
+    });
+
+    drawables.sort((a, b) => a.sortY - b.sortY);
+    drawables.forEach((item) => item.draw());
+
+    // 4. Floating status icons above agents
+    Object.values(state.agents).forEach((a) => drawFloatingStatusIcon(pctx, a, tick));
+
+    // 5. Flying pixel documents
+    state.packets.forEach((p) => {
+      const pos = getPacketPos(p);
+      drawPixelDocumentIcon(pctx, pos.x, pos.y, p.kind, tick);
+    });
+
+    // 6. Pixel particles
+    state.particles.forEach((pt) => {
+      pctx.fillStyle = pt.color;
+      pctx.fillRect(Math.round(pt.x), Math.round(pt.y), 2, 2);
+    });
+  }
+
+  // Crisp pixel-stepped rectangle helper on 1200x780 display canvas
+  function drawPixelBubble(ctx, centerX, anchorY, text, accentColor, isReject) {
+    ctx.save();
+    ctx.font = '700 13px "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const padX = 11;
+    const textW = Math.ceil(ctx.measureText(text).width);
+    const bw = Math.max(88, Math.min(280, textW + padX * 2));
+    const bh = 29;
+    const step = 3; // 3px crisp staircase pixel corners
+
+    let bx = Math.round(centerX - bw / 2);
+    bx = Math.max(12, Math.min(displayCanvas.width - bw - 12, bx));
+    let by = Math.round(anchorY - bh - 12);
+    if (by < 14) by = 14;
+
+    const bg = isReject ? '#3b0e12' : '#111827';
+    const border = isReject ? '#fb923c' : accentColor;
+    const shadow = 'rgba(0,0,0,0.55)';
+
+    // Stepped pixel shadow
+    ctx.fillStyle = shadow;
+    ctx.fillRect(bx + step + 3, by + 3, bw - step * 2, bh);
+    ctx.fillRect(bx + 3, by + step + 3, bw, bh - step * 2);
+
+    // Outer pixel stepped border
+    ctx.fillStyle = border;
+    ctx.fillRect(bx + step, by, bw - step * 2, bh);
+    ctx.fillRect(bx, by + step, bw, bh - step * 2);
+
+    // Inner fill (leaving crisp 3px pixel outline)
+    ctx.fillStyle = bg;
+    ctx.fillRect(bx + step, by + step, bw - step * 2, bh - step * 2);
+
+    // Pixel tail pointing down to character
+    const tailX = Math.max(bx + 12, Math.min(bx + bw - 18, Math.round(centerX - 3)));
+    ctx.fillStyle = border;
+    ctx.fillRect(tailX, by + bh, 9, 3);
+    ctx.fillRect(tailX + 3, by + bh + 3, 6, 3);
+    ctx.fillRect(tailX + 3, by + bh + 6, 3, 3);
+    ctx.fillStyle = bg;
+    ctx.fillRect(tailX + 3, by + bh - 3, 3, 6);
+
+    // Crisp Korean text
+    ctx.fillStyle = isReject ? '#ffedd5' : '#f8fafc';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5, bw - padX * 1.5);
+    ctx.restore();
+  }
+
+  function renderCrispOverlay() {
+    // 1. Crisp LED text on Wall Status Board (logical x=144..256, y=9..39 -> 3x)
+    dctx.save();
+    const hasReject = Object.values(state.exec).some((e) => e.status === 'rejected');
+    const allApproved = Object.values(state.exec).every((e) => e.status === 'approved');
+    dctx.font = '800 12px "JetBrains Mono", ui-monospace, Menlo, monospace';
+    dctx.fillStyle = hasReject ? '#fca5a5' : (allApproved ? '#86efac' : '#67e8f9');
+    dctx.textAlign = 'left';
+    dctx.textBaseline = 'top';
+    dctx.fillText(state.stageLabel, 166 * SCALE, 15 * SCALE, 200);
+    dctx.font = '700 10px "JetBrains Mono", ui-monospace, Menlo, monospace';
+    dctx.fillStyle = '#94a3b8';
+    dctx.fillText(`DOC ${state.docVersion}`, 166 * SCALE, 25 * SCALE);
+    dctx.restore();
+
+    // 2. Crisp pixel nameplates under each agent
+    Object.values(state.agents).forEach((a) => {
+      const cx = Math.round(a.x * SCALE);
+      const cy = Math.round((a.atDesk && !a.isMoving ? (DESKS[a.id].y + DESKS[a.id].h + 8) : (a.y + 8)) * SCALE);
+
+      dctx.save();
+      dctx.font = '800 12px "Pretendard", -apple-system, "Apple SD Gothic Neo", sans-serif';
+      const label = a.name;
+      const w = Math.ceil(dctx.measureText(label).width) + 14;
+      const h = 20;
+      const rx = Math.round(cx - w / 2);
+      const ry = Math.round(cy - h / 2);
+
+      dctx.fillStyle = 'rgba(11, 15, 25, 0.88)';
+      dctx.fillRect(rx, ry, w, h);
+      dctx.fillStyle = a.color;
+      dctx.fillRect(rx, ry, 3, h);
+      dctx.strokeStyle = state.selectedAgent === a.id ? '#facc15' : '#2d3c5c';
+      dctx.lineWidth = 2;
+      dctx.strokeRect(rx, ry, w, h);
+
+      dctx.fillStyle = '#f8fafc';
+      dctx.textAlign = 'center';
+      dctx.textBaseline = 'middle';
+      dctx.fillText(label, cx + 1, cy + 0.5);
+      dctx.restore();
+    });
+
+    // 3. Flying packet crisp tag labels
+    state.packets.forEach((p) => {
+      const pos = getPacketPos(p);
+      const px = Math.round(pos.x * SCALE);
+      const py = Math.round((pos.y - 12) * SCALE);
+      dctx.save();
+      dctx.font = '800 11px "JetBrains Mono", "Pretendard", monospace';
+      const w = Math.ceil(dctx.measureText(p.label).width) + 12;
+      const h = 18;
+      dctx.fillStyle = p.kind === 'reject' ? '#9a3412' : (p.kind === 'approve' ? '#14532d' : '#1e293b');
+      dctx.fillRect(px - w / 2, py - h / 2, w, h);
+      dctx.strokeStyle = p.kind === 'reject' ? '#fb923c' : (p.kind === 'approve' ? '#4ade80' : '#facc15');
+      dctx.lineWidth = 2;
+      dctx.strokeRect(px - w / 2, py - h / 2, w, h);
+      dctx.fillStyle = '#fff';
+      dctx.textAlign = 'center';
+      dctx.textBaseline = 'middle';
+      dctx.fillText(p.label, px, py + 0.5);
+      dctx.restore();
+    });
+
+    // 4. Pixel-border speech bubbles (sorted so selected or latest stays crisp on top)
+    const speakers = Object.values(state.agents)
+      .filter((a) => a.bubble && a.bubbleTimer > 0)
+      .sort((a, b) => a.bubbleTimer - b.bubbleTimer);
+
+    speakers.forEach((a) => {
+      const cx = a.x * SCALE;
+      const topY = (a.y - 25) * SCALE;
+      drawPixelBubble(dctx, cx, topY, a.bubble, a.color, a.state === 'rejected');
+    });
+  }
+
+  function renderFrame() {
+    renderPixelBuffer();
+    dctx.imageSmoothingEnabled = false;
+    dctx.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
+    dctx.drawImage(bufCanvas, 0, 0, LOGICAL_W, LOGICAL_H, 0, 0, displayCanvas.width, displayCanvas.height);
+    renderCrispOverlay();
+  }
+
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
+    lastFrameTs = now;
+    update(dt);
+    renderFrame();
+    requestAnimationFrame(loop);
+  }
+
+  // =========================================================================
+  // 10. UI CONTROLS, CANVAS CLICK, JSONL INJECTION MODAL & API EXPORT
+  // =========================================================================
+  const btnPlayPause = document.getElementById('btnPlayPause');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnReset = document.getElementById('btnReset');
+  const btnRejectDemo = document.getElementById('btnRejectDemo');
+  const btnInjectModal = document.getElementById('btnInjectModal');
+  const btnCrtToggle = document.getElementById('btnCrtToggle');
+  const crtScanlines = document.getElementById('crtScanlines');
+  const btnRawToggle = document.getElementById('btnRawToggle');
+  const btnClearLog = document.getElementById('btnClearLog');
+  const btnCopyApi = document.getElementById('btnCopyApi');
+
+  function syncPlayPauseBtn() {
+    btnPlayPause.textContent = state.running ? '⏸ 일시정지' : '▶ 재생';
+    btnPlayPause.classList.toggle('active', state.running);
+    updateExecUI();
+    updateHud();
+  }
+
+  btnPlayPause.addEventListener('click', () => {
+    state.running = !state.running;
+    syncPlayPauseBtn();
+  });
+
+  btnSpeed.addEventListener('click', () => {
+    state.speed = state.speed === 1 ? 2 : 1;
+    btnSpeed.textContent = state.speed + 'x';
+    btnSpeed.classList.toggle('active', state.speed === 2);
+    updateHud();
+  });
+
+  btnReset.addEventListener('click', () => {
+    state.running = true;
+    resetScenario(false);
+    syncPlayPauseBtn();
+    showToast('↺ 처음부터 다시 시작합니다');
+  });
+
+  btnRejectDemo.addEventListener('click', () => {
+    triggerRejectDemo();
+  });
+
+  btnCrtToggle.addEventListener('click', () => {
+    const isOff = crtScanlines.classList.toggle('off');
+    btnCrtToggle.textContent = isOff ? 'CRT SCAN: OFF' : 'CRT SCAN: ON';
+    btnCrtToggle.classList.toggle('on', !isOff);
+  });
+
+  btnRawToggle.addEventListener('click', () => {
+    state.rawLogMode = !state.rawLogMode;
+    btnRawToggle.classList.toggle('active', state.rawLogMode);
+    rerenderAllLogs();
+  });
+
+  btnClearLog.addEventListener('click', () => {
+    state.logs = [];
+    document.getElementById('terminalLog').innerHTML = '';
+  });
+
+  btnCopyApi.addEventListener('click', () => {
+    const snippet = `window.AgentOffice.emit({ agent: "cto", state: "rejected", bubble: "코드 오류 발견! v1.3 수정 요청", target: "desk", packet: { from: "cto", to: "writer", label: "반려 · v1.2", kind: "reject" }, log: "CTO 반려 이벤트 주입" });`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(snippet).then(() => showToast('📋 AgentOffice.emit() 예시 복사 완료'));
+    } else {
+      showToast('콘솔에서 window.AgentOffice.emit(...) 호출 가능');
+    }
+  });
+
+  // Agent selection from canvas click, roster chip, or exec card
+  function selectAgent(id) {
+    state.selectedAgent = state.selectedAgent === id ? null : id;
+    document.querySelectorAll('.roster-chip').forEach((el) => {
+      el.classList.toggle('selected', el.dataset.agent === state.selectedAgent);
+    });
+    if (state.selectedAgent && state.agents[state.selectedAgent]) {
+      const a = state.agents[state.selectedAgent];
+      if (!a.bubble) {
+        a.bubble = `${a.name} (${a.role}) 대기 중`;
+        a.bubbleTimer = 2.6;
+      }
+    }
+  }
+
+  displayCanvas.addEventListener('click', (e) => {
+    const rect = displayCanvas.getBoundingClientRect();
+    const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+    const ly = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+
+    let closest = null;
+    let bestDist = 28;
+    Object.values(state.agents).forEach((a) => {
+      const d = Math.hypot(lx - a.x, ly - (a.y - 8));
+      if (d < bestDist) {
+        bestDist = d;
+        closest = a.id;
+      }
+    });
+    if (closest) selectAgent(closest);
+    else {
+      state.selectedAgent = null;
+      document.querySelectorAll('.roster-chip').forEach((el) => el.classList.remove('selected'));
+    }
+  });
+
+  document.querySelectorAll('.roster-chip').forEach((chip) => {
+    chip.addEventListener('click', () => selectAgent(chip.dataset.agent));
+  });
+  document.querySelectorAll('.exec-card').forEach((card) => {
+    card.addEventListener('click', () => selectAgent(card.dataset.agent));
+  });
+
+  // ===== JSONL INJECTION MODAL =====
+  const injectModal = document.getElementById('injectModal');
+  const jsonlTextarea = document.getElementById('jsonlTextarea');
+  const injectFeedback = document.getElementById('injectFeedback');
+
+  const JSONL_PRESETS = {
+    reject: JSON.stringify({
+      agent: 'cto',
+      state: 'rejected',
+      bubble: 'JSONL 주입: 보안 설정 누락! 반려합니다',
+      target: 'desk',
+      packet: { from: 'cto', to: 'writer', label: '반려 · v1.2', kind: 'reject' },
+      log: '📡 [JSONL] CTO 반려 이벤트 주입 → 오렌지 문서 역주행'
+    }),
+    revise: JSON.stringify({
+      agent: 'writer',
+      state: 'working',
+      bubble: 'JSONL 주입: v1.3 보안 설정 패치 송신!',
+      target: 'desk',
+      packet: { from: 'writer', to: 'cto', label: 'v1.3.md', kind: 'draft' },
+      log: '📡 [JSONL] 작가 v1.3 수정본 CTO로 송신'
+    }),
+    approve: JSON.stringify({
+      agent: 'cto',
+      state: 'approved',
+      bubble: 'JSONL 주입: v1.3 재검수 최종 승인 ✓',
+      target: 'desk',
+      packet: { from: 'cto', to: 'coo', label: 'APPROVE ✓', kind: 'approve' },
+      log: '📡 [JSONL] CTO 재검수 최종 승인 완료'
+    }),
+    standup: [
+      JSON.stringify({ agent: 'collector', state: 'working', target: 'meeting', bubble: '스탠드업 합류!', log: '📡 [JSONL] 수집 → 회의 테이블 이동' }),
+      JSON.stringify({ agent: 'writer', state: 'working', target: 'meeting', bubble: '초안 v1.3 브리핑 시작', log: '📡 [JSONL] 초안 → 회의 테이블 이동' }),
+      JSON.stringify({ agent: 'cto', state: 'review', target: 'meeting', bubble: '기술 검토 의견 공유', log: '📡 [JSONL] CTO → 회의 테이블 이동' }),
+      JSON.stringify({ agent: 'cso', state: 'review', target: 'meeting', bubble: '독자 관점 체크 완료', log: '📡 [JSONL] CSO → 회의 테이블 이동' }),
+      JSON.stringify({ agent: 'coo', state: 'approved', target: 'meeting', bubble: '오늘 배포 일정 확정!', log: '📡 [JSONL] COO → 회의 테이블 이동' })
+    ].join('\n')
+  };
+
+  function openInjectModal() {
+    if (!jsonlTextarea.value.trim()) {
+      jsonlTextarea.value = JSONL_PRESETS.reject;
+    }
+    injectFeedback.textContent = '한 줄에 JSON 객체 1개(JSONL)씩 입력하면 순서대로 emit()됩니다.';
+    injectFeedback.className = 'inject-feedback';
+    injectModal.classList.add('open');
+  }
+
+  function closeInjectModal() {
+    injectModal.classList.remove('open');
+  }
+
+  btnInjectModal.addEventListener('click', openInjectModal);
+  document.getElementById('btnCloseModal').addEventListener('click', closeInjectModal);
+  document.getElementById('btnCancelModal').addEventListener('click', closeInjectModal);
+  injectModal.addEventListener('click', (e) => {
+    if (e.target === injectModal) closeInjectModal();
+  });
+
+  document.querySelectorAll('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.preset;
+      jsonlTextarea.value = JSONL_PRESETS[key] || '';
+      injectFeedback.textContent = `프리셋 로드 완료 (${key}) — 실행 버튼을 눌러 주입하세요.`;
+      injectFeedback.className = 'inject-feedback';
+    });
+  });
+
+  document.getElementById('btnRunInject').addEventListener('click', () => {
+    const raw = jsonlTextarea.value.trim();
+    if (!raw) {
+      injectFeedback.textContent = '주입할 JSONL 텍스트를 입력해 주세요.';
+      injectFeedback.className = 'inject-feedback err';
+      return;
+    }
+
+    const lines = raw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const parsed = [];
+    for (let i = 0; i < lines.length; i++) {
+      try {
+        parsed.push(JSON.parse(lines[i]));
+      } catch (err) {
+        injectFeedback.textContent = `${i + 1}번째 줄 JSON 구문 오류: ${err.message}`;
+        injectFeedback.className = 'inject-feedback err';
+        return;
+      }
+    }
+
+    parsed.forEach((evt, idx) => {
+      if (idx === 0) {
+        emitEvent(evt);
+      } else {
+        setTimeout(() => emitEvent(evt), idx * 240);
+      }
+    });
+
+    closeInjectModal();
+    showToast(`📡 JSONL 이벤트 ${parsed.length}건 emit() 주입 완료`);
+  });
+
+  // Toast helper
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // Expose public API for live Claude Code .jsonl hooks / WebSocket / SSE integration
+  window.AgentOffice = {
+    emit: emitEvent,
+    emitBatch: (events, staggerMs = 200) => {
+      if (!Array.isArray(events)) return 0;
+      events.forEach((evt, idx) => {
+        if (idx === 0 || staggerMs <= 0) emitEvent(evt);
+        else setTimeout(() => emitEvent(evt), idx * staggerMs);
+      });
+      return events.length;
+    },
+    triggerRejectDemo,
+    reset: () => resetScenario(false),
+    play: () => { state.running = true; syncPlayPauseBtn(); },
+    pause: () => { state.running = false; syncPlayPauseBtn(); },
+    setSpeed: (spd) => {
+      state.speed = spd === 2 ? 2 : 1;
+      btnSpeed.textContent = state.speed + 'x';
+      btnSpeed.classList.toggle('active', state.speed === 2);
+      updateHud();
+    },
+    getState: () => ({
+      running: state.running,
+      speed: state.speed,
+      stage: state.stageLabel,
+      docVersion: state.docVersion,
+      exec: JSON.parse(JSON.stringify(state.exec)),
+      agents: Object.keys(state.agents).reduce((acc, k) => {
+        const a = state.agents[k];
+        acc[k] = { state: a.state, x: Math.round(a.x), y: Math.round(a.y), bubble: a.bubble };
+        return acc;
+      }, {})
+    })
+  };
+
+  // Boot
+  renderExecutivePortraits();
+  resetScenario(false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
